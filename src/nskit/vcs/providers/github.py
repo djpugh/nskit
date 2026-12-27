@@ -4,14 +4,20 @@ from typing import List, Optional
 
 try:
     from fastcore.net import HTTP404NotFoundError
-    from ghapi.all import GhApi, GhDeviceAuth, paged, Scope
+    from ghapi.all import GhApi, GhDeviceAuth, Scope
     from ghapi.auth import _def_clientid
 except ImportError:
     raise ImportError('Github Provider requires installing extra dependencies (ghapi), use pip install nskit[github]')
 from pydantic import Field, field_validator, HttpUrl, SecretStr, ValidationInfo
 
 from nskit.common.configuration import BaseConfiguration, SettingsConfigDict
+from nskit.common.ghapi_compat import ghapi_sync_kwargs
 from nskit.vcs.providers.abstract import RepoClient, VCSProviderSettings
+from nskit.vcs.providers.exceptions import (
+    ProviderAuthenticationError,
+    ProviderUnavailableError,
+    RepoNotFoundError,
+)
 
 
 class GithubRepoSettings(BaseConfiguration):
@@ -38,10 +44,15 @@ class GithubSettings(VCSProviderSettings):
     model_config = SettingsConfigDict(env_prefix='GITHUB_', env_file='.env', dotenv_extra='ignore')
 
     interactive: bool = Field(False, description='Use Interactive Validation for token')
-    url: HttpUrl = "https://api.github.com"
+    url: HttpUrl = HttpUrl('https://api.github.com')
     organisation: Optional[str] = Field(None, description='Organisation to work in, otherwise uses the user for the token')
-    token: SecretStr = Field(None, validate_default=True, description='Token to use for authentication, falls back to interactive device authentication if not provided')
+    token: Optional[SecretStr] = Field(None, validate_default=True, description='Token to use for authentication, falls back to interactive device authentication if not provided')
     repo: GithubRepoSettings = Field(default_factory=GithubRepoSettings)
+
+    def is_configured(self) -> bool:
+        """Return whether a token or interactive authentication is available."""
+        token = self.token.get_secret_value() if self.token is not None else None
+        return bool(token) or self.interactive
 
     @property
     def repo_client(self) -> 'GithubRepoClient':
@@ -71,19 +82,54 @@ class GithubRepoClient(RepoClient):
     def __init__(self, config: GithubSettings):
         """Initialise the client."""
         self._config = config
-        self._github = GhApi(token=self._config.token.get_secret_value(), gh_host=str(self._config.url).rstrip('/'))
+        token = config.token.get_secret_value() if config.token is not None else None
+        if not token:
+            raise ProviderAuthenticationError(
+                'GitHub requires a token. Set GITHUB_TOKEN or enable interactive authentication.'
+            )
+        self._github = GhApi(
+            token=token,
+            gh_host=str(config.url).rstrip('/'),
+            **ghapi_sync_kwargs(GhApi)
+        )
         # If the organisation is set, we get it, and assume that the token is valid
         # Otherwise default to the user
-        if self._config.organisation:
+        if config.organisation:
             try:
-                self._github.orgs.get(self._config.organisation)
+                self._github.orgs.get(config.organisation)
                 self._org_type = GithubOrgType.org
             except HTTP404NotFoundError:
-                self._github.users.get_by_username(self._config.organisation)
+                try:
+                    self._github.users.get_by_username(config.organisation)
+                except HTTP404NotFoundError:
+                    raise RepoNotFoundError(config.organisation, provider='GitHub') from None
+                except Exception as e:
+                    raise ProviderUnavailableError(
+                        f"Unable to look up GitHub owner '{config.organisation}': {e}"
+                    ) from e
                 self._org_type = GithubOrgType.user
+            except Exception as e:
+                raise ProviderUnavailableError(
+                    f"Unable to look up GitHub organisation '{config.organisation}': {e}"
+                ) from e
         else:
-            self._config.organisation = self._github.users.get_authenticated()['login']
+            try:
+                config.organisation = self._github.users.get_authenticated()['login']
+            except Exception as e:
+                raise ProviderAuthenticationError(
+                    f'Unable to resolve the authenticated GitHub user: {e}'
+                ) from e
             self._org_type = GithubOrgType.user
+
+    def _get_repo(self, repo_name: str):
+        try:
+            return self._github.repos.get(self._config.organisation, repo_name)
+        except HTTP404NotFoundError:
+            raise RepoNotFoundError(repo_name, provider='GitHub') from None
+        except Exception as e:
+            raise ProviderUnavailableError(
+                f"Unable to read GitHub repository '{repo_name}': {e}"
+            ) from e
 
     def create(self, repo_name: str):
         """Create the repo in the user/organisation."""
@@ -100,32 +146,42 @@ class GithubRepoClient(RepoClient):
             'auto_init': self._config.repo.auto_init,
             'delete_branch_on_merge': self._config.repo.delete_branch_on_merge
         }
-        if self._org_type == GithubOrgType.org:
-            self._github.repos.create_in_org(self._config.organisation, **kwargs)
-        else:
-            self._github.repos.create_for_authenticated_user(**kwargs)
+        try:
+            if self._org_type == GithubOrgType.org:
+                self._github.repos.create_in_org(self._config.organisation, **kwargs)
+            else:
+                self._github.repos.create_for_authenticated_user(**kwargs)
+        except Exception as e:
+            raise ProviderUnavailableError(
+                f"Unable to create GitHub repository '{repo_name}': {e}"
+            ) from e
 
-    def get_remote_url(self, repo_name: str) -> HttpUrl:
+    def get_remote_url(self, repo_name: str) -> str:
         """Get the remote url for the repo."""
-        if self.check_exists(repo_name):
-            return self._github.repos.get(self._config.organisation, repo_name)['html_url']
+        return self._get_repo(repo_name)['html_url']
 
-    def get_clone_url(self, repo_name: str) -> HttpUrl:
+    def get_clone_url(self, repo_name: str) -> str:
         """Get the clone url for the repo."""
-        if self.check_exists(repo_name):
-            return self._github.repos.get(self._config.organisation, repo_name)['clone_url']
+        return self._get_repo(repo_name)['clone_url']
 
     def delete(self, repo_name: str):
         """Delete the repo if it exists in the organisation/user."""
-        if self.check_exists(repo_name):
-            return self._github.repos.delete(self._config.organisation, repo_name)
+        self._get_repo(repo_name)
+        try:
+            self._github.repos.delete(self._config.organisation, repo_name)
+        except HTTP404NotFoundError:
+            raise RepoNotFoundError(repo_name, provider='GitHub') from None
+        except Exception as e:
+            raise ProviderUnavailableError(
+                f"Unable to delete GitHub repository '{repo_name}': {e}"
+            ) from e
 
     def check_exists(self, repo_name: str) -> bool:
         """Check if the repo exists in the organisation/user."""
         try:
-            self._github.repos.get(self._config.organisation, repo_name)
+            self._get_repo(repo_name)
             return True
-        except HTTP404NotFoundError:
+        except RepoNotFoundError:
             return False
 
     def list(self) -> List[str]:
@@ -135,6 +191,18 @@ class GithubRepoClient(RepoClient):
             get_method = self._github.repos.list_for_org
         else:
             get_method = self._github.repos.list_for_user
-        for u in paged(get_method, self._config.organisation, per_page=100):
-            repos += [x['name'] for x in u]
+        try:
+            page = 1
+            while True:
+                page_repos = get_method(
+                    self._config.organisation,
+                    per_page=100,
+                    page=page
+                )
+                if not page_repos:
+                    break
+                repos += [repo['name'] for repo in page_repos]
+                page += 1
+        except Exception as e:
+            raise ProviderUnavailableError(f'Unable to list GitHub repositories: {e}') from e
         return repos

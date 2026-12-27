@@ -1,5 +1,5 @@
+import os
 from datetime import date
-from functools import wraps
 from pathlib import Path
 import unittest
 
@@ -9,6 +9,10 @@ from nskit.common.contextmanagers import ChDir
 from nskit.mixer.components.license_file import LicenseFile, LicenseOptionsEnum
 
 
+@unittest.skipUnless(
+    os.environ.get('NSKIT_LIVE_TESTS') == '1',
+    'Live GitHub API tests are disabled by default'
+)
 class LicenseFileFunctionalTestCase(unittest.TestCase):
 
     @staticmethod
@@ -107,6 +111,6 @@ class LicenseFileFunctionalTestCase(unittest.TestCase):
                 self.assertNotIn('[year]', license_content)
                 self.assertNotIn('[fullname]', license_content)
                 self.assertGreater(len(license_content), 1)
-                if license in [LicenseOptionsEnum.MIT, LicenseOptionsEnum.BSD_2_Clause, LicenseOptionsEnum.BSD_3_Clause]:
+                if license_name in [LicenseOptionsEnum.MIT, LicenseOptionsEnum.BSD_2_Clause, LicenseOptionsEnum.BSD_3_Clause]:
                     self.assertIn(f'{date.today().year}', license_content)
                     self.assertIn('test_repo_name', license_content)

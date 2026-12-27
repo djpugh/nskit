@@ -51,7 +51,7 @@ class LicenseFileTestCase(unittest.TestCase):
         # We need to clear the cache here on the test
         _get_license_content.cache_clear()
         self.assertEqual(f'{date.today().year} test_repo Developers abc', LicenseFile().render_content({'license': 'mit', 'repo':{'name': 'test_repo'}}))
-        GhApi.assert_called_once_with()
+        GhApi.assert_called_once_with(sync=True)
         GhApi().licenses.get.assert_called_once_with('mit')
         GhApi().licenses.get.reset_mock()
         GhApi.reset_mock()
@@ -222,6 +222,6 @@ class LicenseFileTestCase(unittest.TestCase):
                 self.assertNotIn('[year]', license_content)
                 self.assertNotIn('[fullname]', license_content)
                 self.assertGreater(len(license_content), 1)
-                if license in [LicenseOptionsEnum.MIT, LicenseOptionsEnum.BSD_2_Clause, LicenseOptionsEnum.BSD_3_Clause]:
+                if license_name in [LicenseOptionsEnum.MIT, LicenseOptionsEnum.BSD_2_Clause, LicenseOptionsEnum.BSD_3_Clause]:
                     self.assertIn(f'{date.today().year}', license_content)
                     self.assertIn('test_repo_name', license_content)

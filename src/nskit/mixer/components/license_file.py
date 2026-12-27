@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, Optional, Union
 from ghapi.all import GhApi
 from pydantic import Field
 
+from nskit.common.ghapi_compat import ghapi_sync_kwargs
 from nskit.mixer.components.file import File
 from nskit.mixer.components.filesystem_object import TemplateStr
 from nskit.mixer.utilities import Resource
@@ -93,7 +94,7 @@ def get_license_filename(context: Optional[Dict[str, Any]] = None):
 @lru_cache()
 def _get_license_content(license: LicenseOptionsEnum):
     # Cache results as a static method to make testing etc. better on rates/rate limiting
-    license_content = GhApi().licenses.get(license.value)
+    license_content = GhApi(**ghapi_sync_kwargs(GhApi)).licenses.get(license.value)
     return license_content
 
 
