@@ -56,6 +56,9 @@ class RecipeTestCase(unittest.TestCase):
         self._complex_recipe = TestRecipe(name='test')
         self._complex_recipe_cls = TestRecipe
 
+    def _recipe_name(self):
+        return f'{self._complex_recipe_cls.__module__}:TestRecipe'
+
     def test_recipe(self):
         self.assertEqual(
             self._recipe.recipe,
@@ -90,11 +93,11 @@ class RecipeTestCase(unittest.TestCase):
                 self.assertEqual(len(batch), 1)
                 self.assertEqual(batch[0]['context'], {'x': {'a': 1, 'random_property': 'abacus'}, 'recipe':{
                     'extension_name': 'TestRecipe',
-                    'name': 'test_recipe:TestRecipe',
+                    'name': self._recipe_name(),
                     'version': None
                 }})
                 self.assertEqual(batch[0]['nskit_version'], __version__)
-                self.assertEqual(batch[0]['recipe'], {'name': 'test_recipe:TestRecipe', 'version': None, 'extension_name': 'TestRecipe'})
+                self.assertEqual(batch[0]['recipe'], {'name': self._recipe_name(), 'version': None, 'extension_name': 'TestRecipe'})
 
 
     def test_create_override(self):
@@ -110,11 +113,11 @@ class RecipeTestCase(unittest.TestCase):
                 self.assertEqual(len(batch), 1)
                 self.assertEqual(batch[0]['context'], {'x': {'a': 1, 'random_property': 'abacus'}, 'recipe':{
                     'extension_name': 'TestRecipe',
-                    'name': 'test_recipe:TestRecipe',
+                    'name': self._recipe_name(),
                     'version': None
                 }})
                 self.assertEqual(batch[0]['nskit_version'], __version__)
-                self.assertEqual(batch[0]['recipe'], {'name': 'test_recipe:TestRecipe', 'version': None, 'extension_name': 'TestRecipe'})
+                self.assertEqual(batch[0]['recipe'], {'name': self._recipe_name(), 'version': None, 'extension_name': 'TestRecipe'})
 
     def test_create_additional_context(self):
         with ChDir():
@@ -124,7 +127,8 @@ class RecipeTestCase(unittest.TestCase):
             with open('test/folder2/test2.txt') as fp:
                 self.assertEqual(fp.read(), 'test23')
             with open('test/.recipe-batch.yaml') as fp:
-                pass
+                batch = yaml.load(fp)
+                self.assertEqual(batch[0]['context']['x']['a'], 3)
             self.assertEqual(list(path_contents.keys())[0], Path('test').absolute())
 
     def test_context(self):
@@ -146,14 +150,14 @@ class RecipeTestCase(unittest.TestCase):
         t = TestRecipe(name='abc')
         self.assertEqual(t.context, {'random_property': 'abacus', 'recipe': {
                 'extension_name': 'TestRecipe',
-                'name': 'test_recipe:TestRecipe',
+                'name': self._recipe_name(),
                 'version': None
             }})
 
     def test_context_with_additional_models(self):
         self.assertEqual(self._complex_recipe.context, {'x': {'a': 1, 'random_property': 'abacus'}, 'recipe': {
                 'extension_name': 'TestRecipe',
-                'name': 'test_recipe:TestRecipe',
+                'name': self._recipe_name(),
                 'version': None
             }})
 
@@ -275,7 +279,7 @@ class RecipeTestCase(unittest.TestCase):
             sig = Recipe.inspect('test_recipe')
             self.assertEqual(['name', 'x'], list(sig.parameters.keys()))
 
-    def test_inspect_found_include_recipe(self):
+    def test_inspect_found_include_recipe_base(self):
         with TestExtension('test_recipe', 'nskit.recipes', self._complex_recipe_cls):
             sig = Recipe.inspect('test_recipe', include_base=True)
             self.assertIn('name', sig.parameters.keys())
@@ -293,7 +297,7 @@ class RecipeTestCase(unittest.TestCase):
             self.assertIn('id_', sig.parameters.keys())
             self.assertIn('contents', sig.parameters.keys())
 
-    def test_inspect_found_include_recipe(self):
+    def test_inspect_found_include_recipe_private(self):
         with TestExtension('test_recipe', 'nskit.recipes', self._complex_recipe_cls):
             sig = Recipe.inspect('test_recipe', include_private=True, include_folder=True, include_base=True)
             self.assertIn('x', sig.parameters.keys())
@@ -311,4 +315,4 @@ class RecipeTestCase(unittest.TestCase):
 
     def test_repr(self):
         out = repr(self._complex_recipe)
-        self.assertEqual(out, "test = TestRecipe(name: test):\n|- folder = Folder(id: a, name: folder):\n  |- test1.txt = File(id: b, name <TemplateStr>: test{{x.a}}.txt)\n|- folder2 = Folder(id: b, name: folder2):\n  |- test2.txt = File(id: b, name: test2.txt)\n\nContext: {'x': {'a': 1, 'random_property': 'abacus'}, 'recipe': {'name': 'test_recipe:TestRecipe', 'version': None, 'extension_name': 'TestRecipe'}}")
+        self.assertEqual(out, "test = TestRecipe(name: test):\n|- folder = Folder(id: a, name: folder):\n  |- test1.txt = File(id: b, name <TemplateStr>: test{{x.a}}.txt)\n|- folder2 = Folder(id: b, name: folder2):\n  |- test2.txt = File(id: b, name: test2.txt)\n\nContext: {'x': {'a': 1, 'random_property': 'abacus'}, 'recipe': {'name': '" + self._recipe_name() + "', 'version': None, 'extension_name': 'TestRecipe'}}")

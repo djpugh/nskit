@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import List, Union
 import unittest
 import uuid
+from unittest.mock import patch
 
 # Test with custom recipe
 from pydantic import Field
@@ -9,13 +10,16 @@ from pydantic import Field
 from nskit.common.contextmanagers import ChDir, TestExtension
 from nskit.mixer import File, Folder, Recipe
 from nskit.mixer.components.recipe import RECIPE_ENTRYPOINT
+from nskit.mixer.hooks.pre_commit import PrecommitInstall
 from nskit.recipes.python import ingredients, PyRecipe
 
 
 class CustomRecipeTestCase(unittest.TestCase):
 
     def setUp(self):
-
+        precommit_patch = patch.object(PrecommitInstall, 'call', return_value=None)
+        precommit_patch.start()
+        self.addCleanup(precommit_patch.stop)
         src_dir = ingredients.src_dir.model_copy(deep=True)
         src_dir['src_path'].contents += [
             File(

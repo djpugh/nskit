@@ -1,11 +1,11 @@
 """A base recipe object for a code (git) repo."""
-from typing import Callable, List, Optional
+from typing import List, Optional
 
 from pydantic import EmailStr, Field, HttpUrl
 
 from nskit.common.configuration import BaseConfiguration
 from nskit.mixer import hooks
-from nskit.mixer.components import LicenseOptionsEnum, Recipe
+from nskit.mixer.components import Hook, LicenseOptionsEnum, Recipe
 
 
 class GitConfig(BaseConfiguration):
@@ -39,9 +39,8 @@ class CodeRecipe(Recipe):
     Includes default git init and precommit install hooks.
     """
     repo: RepoMetadata
-    post_hooks: Optional[List[Callable]] = Field(
-        [hooks.git.GitInit(), hooks.pre_commit.PrecommitInstall()],
-        validate_default=True,
+    post_hooks: List[Hook] = Field(
+        default_factory=lambda: [hooks.git.GitInit(), hooks.pre_commit.PrecommitInstall()],
         description='Hooks that can be used to modify a recipe path and context after writing'
     )
     git: GitConfig = GitConfig()

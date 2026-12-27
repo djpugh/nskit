@@ -2,10 +2,10 @@
 import datetime as dt
 import inspect
 from pathlib import Path
-import sys
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
+from pydantic_core import to_jsonable_python
 
 from nskit import __version__
 from nskit.common.extensions import get_extension_names, load_extension
@@ -64,10 +64,10 @@ class Recipe(Folder):
         recipe_path = list(content.keys())[0]
         for hook in self.post_hooks:
             recipe_path, context = hook(recipe_path, context)
-        self._write_batch(Path(recipe_path))
+        self._write_batch(Path(recipe_path), context)
         return {Path(recipe_path): list(content.values())[0]}
 
-    def _write_batch(self, folder_path: Path):
+    def _write_batch(self, folder_path: Path, context: Optional[dict] = None):
         """Write out the parameters used.
 
         When we use this we want to keep track of what parameters were used to enable rerunning.
@@ -79,17 +79,17 @@ class Recipe(Folder):
                 batch = yaml.loads(f.read())
         else:
             batch = []
-        batch.append(self.recipe_batch)
+        recipe_batch = self.recipe_batch
+        if context is not None:
+            recipe_batch['context'] = to_jsonable_python(context, fallback=str)
+        batch.append(recipe_batch)
         with batch_path.open('w') as f:
             f.write(yaml.dumps(batch))
 
     @property
     def recipe_batch(self):
         """Get information about the specific info of this recipe."""
-        if sys.version_info.major <= 3 and sys.version_info.minor < 11:
-            creation_time = dt.datetime.now().astimezone()
-        else:
-            creation_time = dt.datetime.now(dt.UTC).isoformat()
+        creation_time = dt.datetime.now(dt.timezone.utc).isoformat()
         return {'context': self.__dump_context(ser=True),
                 'nskit_version': __version__,
                 'creation_time': creation_time,

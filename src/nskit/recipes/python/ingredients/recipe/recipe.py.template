@@ -1,8 +1,19 @@
-"""Provide a cookiemix folder structure ingredient."""
+"""Provide an example recipe ingredient."""
+from typing import List, Union
+
+from nskit import PyRecipe
 from nskit.mixer import File, Folder
 
 
-example = Folder(name='example', contents=[
-                File(name='__init__.py', contents=""),
-                File(name='ingredient.py', content='{{repo.py_name}}:ingredient.py.template'))
-            ])
+class ExampleTemplate(PyRecipe):
+    """Example recipe exposed through the ``nskit.recipes`` entry point."""
+
+    contents: List[Union[File, Folder]] = [
+        Folder(name='example', contents=[
+            File(name='__init__.py', content=''),
+            File(
+                name='ingredient.py',
+                content='{{repo.py_name}}:ingredient.py.template'
+            ),
+        ])
+    ]

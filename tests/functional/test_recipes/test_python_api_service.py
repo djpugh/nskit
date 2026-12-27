@@ -1,8 +1,10 @@
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from nskit.common.contextmanagers import ChDir
 from nskit.mixer import Recipe
+from nskit.mixer.hooks.pre_commit import PrecommitInstall
 from nskit.recipes.python.api import APIRecipe
 
 # Test Recipe created (and validated)
@@ -13,6 +15,9 @@ class APIRecipeTestCase(unittest.TestCase):
 
     def setUp(self):
         self.maxDiff = None
+        precommit_patch = patch.object(PrecommitInstall, 'call', return_value=None)
+        precommit_patch.start()
+        self.addCleanup(precommit_patch.stop)
 
     def test_dryrun(self):
         with ChDir():

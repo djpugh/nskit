@@ -237,3 +237,5 @@ combine_as_imports = true
 
 [tool.pytest.ini_options]
 python_classes = ["*TestCase", "Test*"]
+
+addopts = "--import-mode=importlib"

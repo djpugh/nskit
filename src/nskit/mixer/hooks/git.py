@@ -23,9 +23,13 @@ class GitInit(Hook):
                 initial_branch_name = subprocess.check_output(['git', 'config', '--get', 'init.defaultBranch']).decode()  # nosec B607, B603
             except subprocess.CalledProcessError:
                 initial_branch_name = None
-            if not initial_branch_name:
-                initial_branch_name = 'main'
-            initial_branch_name = context.get('git', {}).get('initial_branch_name', initial_branch_name)
+            git_context = context.get('git', {})
+            initial_branch_name = (
+                git_context.get('default_branch')
+                or git_context.get('initial_branch_name')
+                or initial_branch_name
+                or 'main'
+            )
             # Check git version - new versions have --initial-branch arg on init
             version = subprocess.check_output(['git', 'version']).decode()  # nosec B607, B603
             version = version.replace('git version', '').lstrip()
