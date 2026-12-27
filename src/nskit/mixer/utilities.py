@@ -47,8 +47,9 @@ class Resource(str):
     def load(self):
         """Load the resource using importlib.resources."""
         path, filename = self.split(':')
-        with files(path).joinpath(filename) as p:
-            return p.open().read()
+        resource = files(path).joinpath(filename)
+        with resource.open('r', encoding='utf-8') as resource_file:
+            return resource_file.read()
 
     @classmethod
     def validate(cls, value):

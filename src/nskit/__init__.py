@@ -2,50 +2,32 @@
 
 Namespace development kit, helpful scaffolding for building python namespace repos (and other software).
 """
+from importlib.metadata import PackageNotFoundError, version as _metadata_version
+
+try:
+    from setuptools_scm import get_version as _get_scm_version
+except ImportError:
+    _get_scm_version = None
+
+try:
+    from nskit._version import __version__ as _generated_version
+except ImportError:
+    _generated_version = None
 
 
 def __get_version() -> str:
-    """Get version information or return default if unable to do so."""
-    # Default
-    default_version = '0+unknown'
-    version = default_version
-    # Development installation only
-    try:
-        # Look here for setuptools scm to update the version - for development environments only
-        from setuptools_scm import get_version  # type: ignore
+    """Get version information or return the unknown version marker."""
+    if _get_scm_version is not None:
         try:
-            version = get_version(root='../../', version_scheme='no-guess-dev', relative_to=__file__)
+            return _get_scm_version(root='../../', version_scheme='no-guess-dev', relative_to=__file__)
         except LookupError:
             pass
-    except ImportError:
-        pass
-    # Development installation without setuptools_scm or installed package
-    # try loading from file
-    if version == default_version:
-        try:
-            from nskit._version import __version__  # noqa: F401
-        except ImportError:
-            pass
-    # Development installation without setuptools_scm
-    if version == default_version:
-        # Use the metadata
-        import sys
-        if sys.version_info.major >= 3 and sys.version_info.minor >= 8:
-            from importlib.metadata import (
-                PackageNotFoundError,
-                version as parse_version,
-            )
-        else:
-            from importlib_metadata import (  # type: ignore
-                PackageNotFoundError,
-                version as parse_version,
-            )
-        try:
-            version = parse_version("nskit")
-        except PackageNotFoundError:
-            # package is not installed
-            pass
-    return version
+    if _generated_version is not None:
+        return _generated_version
+    try:
+        return _metadata_version('nskit')
+    except PackageNotFoundError:
+        return '0+unknown'
 
 
 __version__ = __get_version()
