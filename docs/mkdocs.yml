@@ -6,8 +6,12 @@ site_dir: ./html
 nav:
  - index.md
  - usage.md
+ - 'Architecture':
+    - architecture/index.md
+    - 'Hidden behaviour': architecture/hidden-behaviour.md
  - 'Developing':
     - developing/index.md
+    - developing/testing.md
     - developing/license.md
     - developing/sbom.md
     - 'Test Coverage': coverage.md
@@ -40,7 +44,11 @@ theme:
 markdown_extensions:
   - admonition
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
 plugins:
   - search
   - autorefs
@@ -59,7 +67,6 @@ plugins:
       canonical_version: latest
   # https://github.com/pawamoy/mkdocs-coverage
   - coverage:
-      page_name: coverage  # default
       html_report_dir: reports/htmlcov
   # https://github.com/timvink/mkdocs-git-revision-date-localized-plugin
   - git-revision-date-localized:

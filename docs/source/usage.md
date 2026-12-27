@@ -5,7 +5,7 @@ Installation is as simple as:
 ```
 pip install nskit
 ```
-It requires a Python version after 3.8+
+It requires Python 3.8 or later.
 
 ### Optional dependencies
 
@@ -35,11 +35,11 @@ A Recipe can be loaded and instantiated using the base [nskit.mixer.Recipe][] cl
 from nskit.mixer import Recipe
 # kwargs are the context variables
 # You can see the required and available fields/objects using
-# print(Recipe.inspect(‘python_package))
+# print(Recipe.inspect('python_package'))
 # In this case, they are:
 
 <Signature (*,
-  name: str = ‘my_package’,
+  name: str = 'my_package',
   repo: nskit.recipes.python.PyRepoMetadata = <Signature (*
     repo_separator: str = '-',
     owner: str,
@@ -50,7 +50,7 @@ from nskit.mixer import Recipe
     initial_branch_name: str = 'main',
     git_flow: bool = True) -> nskit.mixer.repo.GitConfig>,
   license: Optional[nskit.mixer.components.license_file.LicenseOptionsEnum] = None
-) -> nskit.recipes.pythong.package.PackageRecipe>
+) -> nskit.recipes.python.package.PackageRecipe>
 # So to load it you have to specify the following fields
 kwargs = {
     'repo': {
@@ -60,7 +60,7 @@ kwargs = {
     }
 }
 # Although you can obviously override the defaults and set e.g. name, repo.description
-my_package = Recipe.load(‘python_package’, **kwargs)
+my_package = Recipe.load('python_package', **kwargs)
 ```
 
 This uses entry points, specifically the ``nskit.recipes`` entrypoint to find other recipes.
@@ -73,7 +73,7 @@ my_package.create()
 # e.g. if it is creating a folder my_package it will be in <cwd>/my_package.
 
 #The location and folder name can be customised:
-my_package.create(base_path=‘/path/to/my/root/folder’, override_path=‘xyz’)
+my_package.create(base_path='/path/to/my/root/folder', override_path='xyz')
 # Creates the template at /path/to/my/root/folder/xyz instead of <cwd>/my_package
 # You could also specifically override context parameters at create time as additional kwargs
 ```
@@ -115,13 +115,13 @@ There are other parameters that you can set:
 
 * ``settings``: the codebase settings, configures the provider to use
 * ``namespaces_dir``: the directory (from ``root_dir``) for the namespace constraints to be cloned to - see [Using namespaces][using-namespaces] below
-* ``virtualenv_dir``: the directory (from ``root_dir``) for the virtualenv to be created in.
-* ``virtualenv_args``: additional args to use for virtual env creation (e.g. azure_devops_artifacts_helpers)
 
 The defaults for these should work, but can also be set via environment variables (or ``.env`` files).
 
 The settings provide the provider to use.
-This can be set through environment variables or .env files, and can either be set explicitly (via the ``vcs_provider`` settings parameter), or if that is not set, by trying to initialise all available providers to see if one succeeds - the last successful provider will be used.
+This can be set through environment variables or .env files, and can either be set explicitly (via the ``vcs_provider`` settings parameter), or, if that is not set, by finding the single configured provider.
+If more than one provider is configured, startup fails and asks you to set ``NSKIT_VCS_CODEBASE_VCS_PROVIDER`` explicitly.
+There is no implicit "last provider wins" behaviour.
 
 Initialising the provider clients relies on the correct settings for that provider being set.
 
@@ -165,7 +165,7 @@ This will create the repo in the VCS provider (if it doesn't exist, erroring if 
 To use a recipe, you need to specify the recipe and kwargs in the ``create_repo`` call:
 ```
 kwargs = {
-    repo': {
+    'repo': {
         'owner': ...,
         'email': ...,
         'url': ...
@@ -175,7 +175,9 @@ c.create_repo('my_new_package', with_recipe='python_package', **kwargs)
 ```
 These are the same recipe names and kwargs as used in [Creating a repo from a recipe][creating-a-repo-from-a-recipe].
 
-This will create that repo in the VCS and locally, and then use the recipe to initialise the repo with an intial commit, push it, and install into the virtualenv.
+This will create that repo in the VCS and locally, and then use the recipe to initialise the repo with an initial commit, push it, and install into the virtualenv.
+
+Both ``create_repo`` variants return a ``RepoCreationResult``. Its ``path`` is the local repository, ``repo`` is the ``Repo`` object and, when a recipe was used, ``recipe_output`` contains the generated file tree. If a step fails, nskit makes a best-effort cleanup of the remote and local repository it created; the pre-existing remote and local paths are checked before creation.
 
 #### Cloning the codebase
 
@@ -316,11 +318,13 @@ This has two abstract methods that should be implemented for a specific language
 
 An example of this is the [nskit.vcs.installer.PythonInstaller][].
 
-This implements editable python package installation into a ``virtualenv`` in the codebase root. It has some specific configuration variables (that can be set using environment variables:
+This implements editable python package installation into a ``virtualenv`` in the codebase root. It has some specific configuration variables (that can be set using environment variables):
 
 * ``NSKIT_PYTHON_INSTALLER_ENABLED`` - set to false to disable
 * ``NSKIT_PYTHON_INSTALLER_VIRTUALENV_DIR`` - set a specific directory path, or directory name for the virtualenv dir to use
-*  ``NSKIT_PYTHON_INSTALLER_VIRTUALENV_ARGS`` - specify any specific args for virtualenv.
+* ``NSKIT_PYTHON_INSTALLER_VIRTUALENV_ARGS`` - specify any specific args for virtualenv.
+
+These are installer settings, not ``Codebase`` fields.
 
 And provides the two methods mentioned above:
 * ``check_repo`` - checks if there is a ``setup.py``, ``pyproject.toml``, or ``requirements.txt`` file in the repo root
@@ -331,7 +335,7 @@ A similar installer can be implemented for other languages (using e.g. ``subproc
 !!! note
     To set the environment variable names, use the ``model_config`` variable:
     ```
-        model_config = SettingsConfigDic(env_prefix='<MY_ENV_PREFIX_>', env_file='.env')
+        model_config = SettingsConfigDict(env_prefix='<MY_ENV_PREFIX_>', env_file='.env')
 
     ```
 
@@ -346,9 +350,9 @@ Another key feature of ``nskit`` is handling namespaces. A namespace is e.g. a o
 For python code, this might look like ``my_org.my_team.my_module``, but can look different for other languages.
 You may want to replicate this in my repository naming convention (which doesn't usually allow folders in repository names), and this can be done with the [nskit.vcs.NamespaceValidationRepo][nskit.vcs], which can be created and stored in your VCS.
 
-The structure of the namespace file is a ``namespace.yaml`` file with valid names at a given level, e.g.:
+The structure of the namespace file is a ``namespaces.yaml`` file with valid names at a given level, e.g.:
 ```
-options;
+options:
 - my_org:
     - my_team
     - team_a:
@@ -383,13 +387,17 @@ There are additional parameters that you can set:
 You will also need to set the validation level to ensure name validation occurs when creating new repos.
 
 ```
-c.settings.validation_level =  c.settings.validation_level.strict
-# Options are none (default), warning, and strict
+from nskit.vcs import ValidationEnum
+
+c.settings.validation_level = ValidationEnum.strict
+# Options are ValidationEnum.none (default), ValidationEnum.warn, and ValidationEnum.strict
 ```
+
+The same values can be set with ``NSKIT_VCS_CODEBASE_VALIDATION_LEVEL`` using ``none``, ``warn`` (or ``warning``), or ``strict``.
 With strict validation and a ``namespace_validation_repo`` for the codebase, creating a repo with a non-matching name will error (otherwise it will just warn, or do nothing)
 ```
 c.create_repo(name='abc-def')
-# Raise a ValueError
+# Raises a ValueError
 ```
 
 If you are not using the full codebase behaviours, you can also set the ``namespace_validation_repo`` parameter on the [nskit.vcs.repo.Repo][] object to enforce name validation.
@@ -414,8 +422,8 @@ which make it easy for people to refer to that (and add customisation, and e.g. 
 
 - ``[project.entry-points."nskit.recipes"]`` for code recipes
 - ``[project.entry-points."nskit.vcs.providers"]`` for other VCS providers
-- ``[project.entry-points."nskit.mixer.environment.extensions"]`` for the mixer ``jinja2`` [Environment][jinja2.Environment] extensions
-- ``[project.entry-points."nskit.mixer.environment.factory"]`` for the mixer ``jinja2`` [Environment][jinja2.Environment] initialisation
+- ``[project.entry-points."nskit.mixer.environment.extensions"]`` for the mixer ``jinja2`` ``Environment`` extensions
+- ``[project.entry-points."nskit.mixer.environment.factory"]`` for the mixer ``jinja2`` ``Environment`` initialisation
 
 Additionally, key methods and behaviours can be overwritten or extended using inheritance.
 
@@ -423,8 +431,8 @@ Additionally, key methods and behaviours can be overwritten or extended using in
 
 There are 2 entrypoints to enable customising the Jinja Environment used for the template rendering.
 
-- ``[project.entry-points."nskit.mixer.environment.extensions"]`` for the mixer ``jinja2`` [Environment][jinja2.Environment] extensions
-- ``[project.entry-points."nskit.mixer.environment.factory"]`` for the mixer ``jinja2`` [Environment][jinja2.Environment] initialisation
+- ``[project.entry-points."nskit.mixer.environment.extensions"]`` for the mixer ``jinja2`` ``Environment`` extensions
+- ``[project.entry-points."nskit.mixer.environment.factory"]`` for the mixer ``jinja2`` ``Environment`` initialisation
 
 The first allows extension recipes to define a list of extensions to add to the environment (must be installed as dependencies of the recipe)
 
@@ -442,7 +450,7 @@ This could be implemented as a staticmethod on the recipe object or similar, but
 
 You can also customise the environment initialisation if you need to override specifics of the configuration however this is not recommended as it can cause complex issues with the templates/handling.
 
-The default implementation defines the loader to use ``_PkgResourcesTemplateLoader`` to allow for package resources type loading on the environment (see examples above), but other parameters could be configured/changed by setting the ``NSKIT_MIXER_JINJA_ENVIRONMENT_FACTORY`` environment variable to the name of the entrypoint.
+The default implementation defines the loader to use ``_PkgResourcesTemplateLoader`` to allow for package resources type loading on the environment (see examples above), but other parameters could be configured/changed by setting the ``NSKIT_MIXER_ENVIRONMENT_FACTORY`` environment variable to the name of the entrypoint.
 
 !!! warning
 

@@ -59,7 +59,7 @@ If you have edited the docs (or signatures/classes), please check the docs:
 nox -t docs
 ```
 
-They will be output to ``build/docs``
+They will be output to ``docs/html``. The nox docs session also uses ``mike`` to build a versioned site on a temporary branch.
 
 
 #### Commit and push your changes

@@ -3,8 +3,12 @@
         members:
             - Codebase
             - Repo
+            - RepoCreationResult
+            - RepoCreationError
             - NamespaceOptionsType
+            - NamespaceValidationRepo
             - NamespaceValidator
+            - ValidationEnum
 
 ## Installers
 ### ::: nskit.vcs.installer
@@ -19,6 +23,10 @@
 ### Abstract Client
 
 #### ::: nskit.vcs.providers.abstract
+
+### Provider exceptions
+
+#### ::: nskit.vcs.providers.exceptions
 
 ### Azure Devops
 #### ::: nskit.vcs.providers.azure_devops

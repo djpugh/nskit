@@ -11,4 +11,8 @@ It includes:
     - ``recipe`` - a recipe for creating a new recipe
 * [nskit.vcs][] providing some simple interfaces for working with a Version Control System, and creating/managing repositories, cloning the code base etc.
 
-Find out how to [use it here][using-nskit]
+Find out how to [use it here][using-nskit].
+
+For the behaviour that is not obvious from the public API, including construction-time I/O, provider selection, caching, hooks and trust boundaries, see the [architecture guide][architecture].
+
+[architecture]: architecture/index.md
