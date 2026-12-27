@@ -25,6 +25,18 @@ class ValidationEnum(Enum):
     warn = '1'
     none = '0'
 
+    @classmethod
+    def _missing_(cls, value):
+        """Accept readable names as aliases for the stored values."""
+        if isinstance(value, str):
+            return {
+                'strict': cls.strict,
+                'warn': cls.warn,
+                'warning': cls.warn,
+                'none': cls.none,
+            }.get(value.lower())
+        return None
+
 
 class NamespaceValidator(BaseConfiguration):
     """Namespace Validator object."""
@@ -74,6 +86,14 @@ class NamespaceValidator(BaseConfiguration):
             name_parts: List[str],
             partial_namespace: List[Union[str, Dict]]):
         not_matched = []
+        if not name_parts:
+            expected = []
+            for key in partial_namespace:
+                if isinstance(key, dict):
+                    expected.extend(key.keys())
+                else:
+                    expected.append(key)
+            return False, f'Incomplete namespace for {{key}}: expected one of {", ".join(expected)}'
         for key in partial_namespace:
             # If it is a dict, then there are mappings of <section>: [<subsection 1>, <subsection 2>]
             if isinstance(key, dict):

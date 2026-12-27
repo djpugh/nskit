@@ -2,13 +2,15 @@ import os
 from pathlib import Path
 from typing import List
 import unittest
-from unittest.mock import call
+from unittest.mock import call, patch
 
 import nskit
 
 # Patching
 from nskit.common.contextmanagers import ChDir, Env, TestExtension
+from nskit.mixer.hooks.pre_commit import PrecommitInstall
 from nskit.recipes.python.package import PackageRecipe
+from nskit.vcs.installer import PythonInstaller
 from nskit.vcs import repo, settings
 from nskit.vcs.providers import ENTRYPOINT, RepoClient, VCSProviderSettings
 
@@ -16,6 +18,14 @@ from nskit.vcs.providers import ENTRYPOINT, RepoClient, VCSProviderSettings
 class CodeBaseTestCase(unittest.TestCase):
 
     def setUp(self):
+
+        precommit_patch = patch.object(PrecommitInstall, 'call', return_value=None)
+        precommit_patch.start()
+        self.addCleanup(precommit_patch.stop)
+
+        installer_patch = patch.object(PythonInstaller, 'install', return_value=None)
+        installer_patch.start()
+        self.addCleanup(installer_patch.stop)
 
         self._tempdir = ChDir()
         self._tempdir.__enter__()
@@ -66,7 +76,10 @@ class CodeBaseTestCase(unittest.TestCase):
         self._extension = TestExtension('dummy', ENTRYPOINT, self._provider_settings_cls)
         self._extension.__enter__()
         env_vars = self.git_env()
-        env_vars.update({'TEST_PARAMETER_ABACUS': 'A'})
+        env_vars.update({
+            'TEST_PARAMETER_ABACUS': 'A',
+            'NSKIT_VCS_CODEBASE_VCS_PROVIDER': 'dummy'
+        })
         self._env = Env(override=env_vars)
         self._env.__enter__()
         settings.ProviderEnum._patch()
@@ -89,7 +102,7 @@ class CodeBaseTestCase(unittest.TestCase):
 
     def tearDown(self):
         self._extension.__exit__()
-        self._env.__exit__
+        self._env.__exit__()
         try:
             self._tempdir.__exit__(None, None, None)
         except (RecursionError, OSError):
@@ -119,7 +132,7 @@ class CodeBaseTestCase(unittest.TestCase):
         self.assertEqual(self._calls['create'], [call('.namespaces'), call('abc.def.ghi')])
         # Test expected structure
         expected_structure = self._create_expected(Path('abc/def/ghi').absolute(), 'abc/def/ghi')
-        self._recursive_dict_compare(expected_structure, created, exists=True)
+        self._recursive_dict_compare(expected_structure, created.recipe_output, exists=True)
 
         self._responses['check_exists'] = True
         # Test Deleting
@@ -152,7 +165,7 @@ class CodeBaseTestCase(unittest.TestCase):
         self.assertEqual(self._calls['create'], [call('abc.def.ghi')])
         # Test expected structure
         expected_structure = self._create_expected(Path('abc.def.ghi').absolute(), 'abc/def/ghi')
-        self._recursive_dict_compare(expected_structure, created, exists=True)
+        self._recursive_dict_compare(expected_structure, created.recipe_output, exists=True)
 
         self._responses['check_exists'] = True
         # Test Deleting

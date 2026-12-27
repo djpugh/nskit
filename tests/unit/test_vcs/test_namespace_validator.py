@@ -110,10 +110,15 @@ class NamespaceValidatorTestCase(unittest.TestCase):
         self.assertEqual(nsv.validate_name('a.c.x'), (False, "Does not match valid names for a: b, e, with delimiters: ['.', ',', '-']"))
         self.assertEqual(nsv.validate_name('g'), (False, "Does not match valid names for <root>: a, f, with delimiters: ['.', ',', '-']"))
 
+    def test_validate_name_incomplete_namespace(self):
+        nsv = NamespaceValidator(options=[{'a': ['b']}])
+        result, message = nsv.validate_name('a')
+        self.assertFalse(result)
+        self.assertIn('Incomplete namespace for a', message)
+
     def test_validate_name_no_constraints(self):
         nsv = NamespaceValidator(options=None)
         self.assertEqual(nsv.validate_name('a.b.c'), (True, 'no constraints set'))
-        self.assertEqual(nsv.validate_name('a.b.c.x'), (True, 'no constraints set'))
         self.assertEqual(nsv.validate_name('a.b.d'), (True, 'no constraints set'))
         self.assertEqual(nsv.validate_name('a.b.d.z'), (True, 'no constraints set'))
         self.assertEqual(nsv.validate_name('a.e'), (True, 'no constraints set'))

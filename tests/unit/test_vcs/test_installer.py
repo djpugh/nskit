@@ -163,7 +163,7 @@ class PythonInstallerTestCase(unittest.TestCase):
             self.assertEqual(installer._get_executable(Path.cwd(), None, 'abc'), 'abc')
 
     @patch.object(installer, 'subprocess', autospec=True)
-    def test_install_setup_py_no_deps(self, sp):
+    def test_install_setup_py_without_dependencies(self, sp):
         with ChDir():
             installer = PythonInstaller()
             with open('setup.py', 'w') as f:
@@ -172,7 +172,7 @@ class PythonInstallerTestCase(unittest.TestCase):
             sp.check_call.assert_called_once_with(['abc', '-m', 'pip', 'install', '-e', '.[dev]', '--no-deps'])
 
     @patch.object(installer, 'subprocess', autospec=True)
-    def test_install_pyproject_toml_no_deps(self, sp):
+    def test_install_pyproject_toml_without_dependencies(self, sp):
         with ChDir():
             installer = PythonInstaller()
             with open('pyproject.toml', 'w') as f:
@@ -190,7 +190,7 @@ class PythonInstallerTestCase(unittest.TestCase):
             sp.check_call.assert_not_called()
 
     @patch.object(installer, 'subprocess', autospec=True)
-    def test_install_setup_py_no_deps(self, sp):
+    def test_install_setup_py_with_dependencies(self, sp):
         with ChDir():
             installer = PythonInstaller()
             with open('setup.py', 'w') as f:
@@ -199,7 +199,7 @@ class PythonInstallerTestCase(unittest.TestCase):
             sp.check_call.assert_called_once_with(['abc', '-m', 'pip', 'install', '-e', '.[dev]'])
 
     @patch.object(installer, 'subprocess', autospec=True)
-    def test_install_pyproject_toml_no_deps(self, sp):
+    def test_install_pyproject_toml_with_dependencies(self, sp):
         with ChDir():
             installer = PythonInstaller()
             with open('pyproject.toml', 'w') as f:
@@ -237,7 +237,10 @@ class PythonInstallerWithCodebaseTestCase(unittest.TestCase):
         return TestExtension('dummy', PROVIDER_ENTRYPOINT, self._provider_settings_cls)
 
     def env(self):
-        return Env(override={'TEST_ABACUS': 'A'})
+        return Env(override={
+            'TEST_ABACUS': 'A',
+            'NSKIT_VCS_CODEBASE_VCS_PROVIDER': 'dummy'
+        })
 
     def _get_executable_path(self, venv_path):
         if sys.platform.startswith('win'):

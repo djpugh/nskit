@@ -17,7 +17,7 @@ from pydantic_settings import SettingsConfigDict
 from nskit.common.contextmanagers import ChDir, Env, TestExtension
 from nskit.common.extensions import ExtensionsEnum
 from nskit.vcs import settings
-from nskit.vcs.namespace_validator import NamespaceValidator
+from nskit.vcs.namespace_validator import NamespaceValidator, ValidationEnum
 from nskit.vcs.providers import ENTRYPOINT
 from nskit.vcs.providers.abstract import VCSProviderSettings
 from nskit.vcs.repo import NamespaceValidationRepo, RepoClient
@@ -56,6 +56,7 @@ class VCSSettingsTestCase(unittest.TestCase):
 
     def env(self, **override):
         override.update({'TEST_ABACUS': 'A'})
+        override.setdefault('NSKIT_VCS_CODEBASE_VCS_PROVIDER', 'dummy')
         return Env(override=override)
 
     def test_default_init_failed(self):
@@ -84,7 +85,7 @@ class VCSSettingsTestCase(unittest.TestCase):
             settings.ProviderEnum._patch()
             with Env(remove=['TEST_ABACUS']):
                 with self.assertRaises(ValidationError):
-                    PatchedSettings(model_config=dict(env_file=f'{uuid.uuid4()}.env'))
+                    PatchedSettings(vcs_provider='dummy', model_config=dict(env_file=f'{uuid.uuid4()}.env'))
 
     def test_namespaces_validation_repo_from_str(self):
 
@@ -214,3 +215,43 @@ class VCSSettingsTestCase(unittest.TestCase):
                 ps = s.provider_settings
             self.assertIsInstance(ps, DummyVCSProviderSettings)
             self.assertEqual(ps.test_abacus, 'A')
+
+    def test_multiple_configured_providers_require_explicit_choice(self):
+
+        class DummyVCSProviderSettings(VCSProviderSettings):
+
+            test_abacus: str
+
+            @property
+            def repo_client(self):
+                return None
+
+        with TestExtension('dummy', ENTRYPOINT, DummyVCSProviderSettings):
+            settings.ProviderEnum._patch()
+            with Env(
+                    override={'TEST_ABACUS': 'A', 'GITHUB_TOKEN': 'token'},
+                    remove=['NSKIT_VCS_CODEBASE_VCS_PROVIDER']):
+                with self.assertRaises(ValidationError) as error:
+                    CodebaseSettings()
+                self.assertIn('Multiple VCS providers', str(error.exception))
+
+    def test_validation_level_accepts_readable_names(self):
+
+        class DummyVCSProviderSettings(VCSProviderSettings):
+
+            test_abacus: str
+
+            @property
+            def repo_client(self):
+                return None
+
+        with TestExtension('dummy', ENTRYPOINT, DummyVCSProviderSettings):
+            settings.ProviderEnum._patch()
+            with Env(override={
+                    'TEST_ABACUS': 'A',
+                    'NSKIT_VCS_CODEBASE_VCS_PROVIDER': 'dummy',
+                    'NSKIT_VCS_CODEBASE_VALIDATION_LEVEL': 'strict'}):
+                self.assertEqual(
+                    CodebaseSettings().validation_level,
+                    ValidationEnum.strict
+                )

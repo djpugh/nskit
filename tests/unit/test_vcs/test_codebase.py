@@ -35,6 +35,7 @@ class CodebaseTestCase(unittest.TestCase):
 
     def env(self, **override):
         override.update({'TEST_ABACUS': 'A'})
+        override.setdefault('NSKIT_VCS_CODEBASE_VCS_PROVIDER', 'dummy')
         return Env(override=override)
 
     @patch.object(RepoClient, '__abstractmethods__', set())
@@ -220,6 +221,7 @@ class CodebaseTestCase(unittest.TestCase):
             rp_kwargs = dict(
                 name=name,
                 local_dir=c.root_dir/name,
+                default_branch='main',
                 namespace_validation_repo=r,
                 validation_level=c.settings.validation_level,
                 provider_client=self._mocked_repo_client
@@ -243,6 +245,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -253,6 +256,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp().exists_locally = False
         rp().exists = True
         with ChDir():  # Make sure theres no .env file when running tests
+            rp().local_dir = Path.cwd()/'xyz'
             with self.extension():
                 with self.env():
                     r = NamespaceValidationRepo(name='abc', provider_client=self._mocked_repo_client, local_dir=Path.cwd()/'.namespaces')
@@ -264,6 +268,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -275,6 +280,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp().exists_locally = False
         rp().exists = False
         with ChDir():  # Make sure theres no .env file when running tests
+            rp().local_dir = Path.cwd()/'xyz'
             with self.extension():
                 with self.env():
                     r = NamespaceValidationRepo(name='abc', provider_client=self._mocked_repo_client, local_dir=Path.cwd()/'.namespaces')
@@ -285,6 +291,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -298,6 +305,47 @@ class CodebaseTestCase(unittest.TestCase):
         rp().commit.assert_not_called()
         rp().push.assert_not_called()
         rp().install.assert_not_called()
+
+    @patch.object(codebase, 'Repo', autospec=True)
+    def test_create_repo_returns_result(self, rp):
+        rp().exists_locally = False
+        rp().exists = False
+        rp().create.return_value = True
+        with ChDir():
+            rp().local_dir = Path.cwd()/'xyz'
+            rp().name = 'xyz'
+            with self.extension():
+                with self.env():
+                    r = NamespaceValidationRepo(name='abc', provider_client=self._mocked_repo_client, local_dir=Path.cwd()/'.namespaces')
+                    r._validator = NamespaceValidator(options=None)
+                    settings.ProviderEnum._patch()
+                    c = Codebase(namespace_validation_repo=r)
+                    result = c.create_repo(name='xyz')
+                    expected_path = Path.cwd()/'xyz'
+        self.assertIsInstance(result, codebase.RepoCreationResult)
+        self.assertEqual(result.path, expected_path)
+        self.assertIsNone(result.recipe_output)
+
+    @patch.object(codebase, 'Repo', autospec=True)
+    @patch.object(codebase, 'Recipe', autospec=True)
+    def test_create_repo_failure_cleans_up_remote(self, recipe, rp):
+        rp().exists_locally = False
+        rp().exists = False
+        rp().create.return_value = True
+        recipe.load.side_effect = RuntimeError('recipe failed')
+        with ChDir():
+            rp().local_dir = Path.cwd()/'xyz'
+            rp().name = 'xyz'
+            rp().provider_client = self._mocked_repo_client
+            with self.extension():
+                with self.env():
+                    r = NamespaceValidationRepo(name='abc', provider_client=self._mocked_repo_client, local_dir=Path.cwd()/'.namespaces')
+                    r._validator = NamespaceValidator(options=None)
+                    settings.ProviderEnum._patch()
+                    c = Codebase(namespace_validation_repo=r)
+                    with self.assertRaises(RuntimeError):
+                        c.create_repo(name='xyz', with_recipe='dummyrecipe', repo={'a': 'b'})
+        self._mocked_repo_client.delete.assert_called_once_with('xyz')
 
     @patch.object(codebase, 'Repo', autospec=True)
     @patch.object(codebase, 'Recipe', autospec=True)
@@ -317,6 +365,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -324,6 +373,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -385,6 +435,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='a.b',
             local_dir=c.root_dir/'a'/'b',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -392,6 +443,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp(
             name='a.b',
             local_dir=c.root_dir/'a'/'b',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -423,6 +475,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -430,10 +483,11 @@ class CodebaseTestCase(unittest.TestCase):
         rp(
             name='xyz',
             local_dir=c.root_dir/'xyz',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
-        ).delete.assert_called_once_with()
+        ).delete.assert_called_once_with(remote=True)
 
     @patch.object(codebase, 'Repo', autospec=True)
     def test_delete_repo_with_namespace(self, rp):
@@ -448,6 +502,7 @@ class CodebaseTestCase(unittest.TestCase):
         rp.assert_called_with(
             name='a.b',
             local_dir=c.root_dir/'a'/'b',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
@@ -455,10 +510,11 @@ class CodebaseTestCase(unittest.TestCase):
         rp(
             name='a.b',
             local_dir=c.root_dir/'a'/'b',
+            default_branch='main',
             namespace_validation_repo=r,
             validation_level=c.settings.validation_level,
             provider_client=self._mocked_repo_client
-        ).delete.assert_called_once_with()
+        ).delete.assert_called_once_with(remote=True)
 
     @patch.object(codebase, 'NamespaceValidationRepo', autospec=True)
     def test_create_namespace_repo_name(self, nsv_rp):
@@ -471,7 +527,7 @@ class CodebaseTestCase(unittest.TestCase):
         options = [{'a': ['b', 'c']}, 'd']
         c.create_namespace_repo(name='test-namespaces', namespace_options=options)
         self.assertIsNotNone(c.namespace_validation_repo)
-        nsv_rp.assert_called_once_with(name='test-namespaces', namespaces_filename='namespaces.yaml', local_dir=c.root_dir/'.namespaces')
+        nsv_rp.assert_called_once_with(name='test-namespaces', namespaces_filename='namespaces.yaml', local_dir=c.root_dir/'.namespaces', default_branch='main')
         c.namespace_validation_repo.create.assert_called_once_with(namespace_options=options, delimiters=None, repo_separator=None)
 
     @patch.object(codebase, 'NamespaceValidationRepo', autospec=True)
@@ -486,6 +542,6 @@ class CodebaseTestCase(unittest.TestCase):
         options = [{'a': ['b', 'c']}, 'd']
         c.create_namespace_repo(namespace_options=options)
         self.assertIsNotNone(c.namespace_validation_repo)
-        nsv_rp.assert_called_once_with(name='.namespaces2', namespaces_filename='namespaces.yaml', local_dir=c.root_dir/'.namespaces2')
+        nsv_rp.assert_called_once_with(name='.namespaces2', namespaces_filename='namespaces.yaml', local_dir=c.root_dir/'.namespaces2', default_branch='main')
         c.namespace_validation_repo.create.assert_called_once_with(namespace_options=options, delimiters=None, repo_separator=None)
 

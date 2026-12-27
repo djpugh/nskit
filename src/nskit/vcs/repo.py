@@ -27,7 +27,8 @@ from nskit.vcs.namespace_validator import (
     NamespaceValidator,
     ValidationEnum,
 )
-from nskit.vcs.providers import RepoClient
+from nskit.vcs.provider_resolution import provider_name_from_env, resolve_provider
+from nskit.vcs.providers import ProviderEnum, RepoClient
 
 if TYPE_CHECKING:
     from nskit.vcs.codebase import Codebase
@@ -42,7 +43,7 @@ DEFAULT_REMOTE = 'origin'
 _NAMESPACE_README = """
 # {name}
 
-Contains the approved namespaces as a `YAML` file - `namspaces.yaml`
+Contains the approved namespaces as a `YAML` file - `namespaces.yaml`
 
 This is structured as a YAML object, with the options as a list of dictionary lists, with the approved roots at L0, approved L1s etc.
 
@@ -90,8 +91,8 @@ class _Repo(BaseConfiguration):
     @classmethod
     def _validate_client(cls, value):
         if value is None:
-            from nskit.vcs.settings import CodebaseSettings
-            value = CodebaseSettings().provider_settings.repo_client
+            provider = resolve_provider(ProviderEnum, provider_name_from_env())
+            value = provider.extension().repo_client
         return value
 
     @property
@@ -105,19 +106,37 @@ class _Repo(BaseConfiguration):
         return self.provider_client.get_clone_url(self.name)
 
     def create(self):
-        """Create the repo."""
+        """Create the repo.
+
+        Returns whether a new remote repository was created. If local setup
+        fails after creating the remote, a best-effort remote cleanup is made.
+        """
+        created_remote = False
         if not self.exists:
             self.provider_client.create(self.name)
-        self.clone()
-        if not self.exists_locally:
-            self.local_dir.mkdir(exist_ok=True, parents=True)
-            with ChDir(self.local_dir):
-                self._git_repo_cls.init()
+            created_remote = True
+        try:
+            self.clone()
+            if not self.exists_locally:
+                self.local_dir.mkdir(exist_ok=True, parents=True)
+                with ChDir(self.local_dir):
+                    self._git_repo_cls.init()
+        except Exception:
+            if created_remote:
+                try:
+                    self.provider_client.delete(self.name)
+                except Exception as cleanup_error:
+                    logger.error(
+                        f'Unable to clean up remote repository {self.name}: {cleanup_error}'
+                    )
+            raise
+        return created_remote
 
-    def delete(self, remote=True):
+    def delete(self, remote=False):
         """Delete the repo.
 
-        remote=True (default), deletes the repo on the remote (no confirmation).
+        remote=False (default) only deletes local state. Pass remote=True to
+        also delete the repository on the provider.
         """
         if remote and self.exists:
             self.provider_client.delete(self.name)
@@ -160,7 +179,7 @@ class _Repo(BaseConfiguration):
         if not isinstance(paths, (list, tuple)):
             paths = [paths,]
         with ChDir(self._git_repo.working_tree_dir):
-            subprocess.check_call(['git', 'add']+paths)  # nosec B603, B607
+            subprocess.check_call(['git', 'add', '--']+paths)  # nosec B603, B607
             if hooks:
                 hook_args = []
             else:
@@ -304,7 +323,7 @@ class NamespaceValidationRepo(_Repo):
             with open(self.namespaces_filename, 'w') as f:
                 f.write(namespace_validator.model_dump_yaml())
             with open('README.md', 'w') as f:
-                f.write(_NAMESPACE_README)
+                f.write(_NAMESPACE_README.format(name=self.name))
             # Commit it
             self.commit('Initial Namespaces Commit', [self.namespaces_filename, 'README.md'])
             # Push it

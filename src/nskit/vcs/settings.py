@@ -10,16 +10,14 @@ if sys.version_info.major <= 3 and sys.version_info.minor <= 8:
 else:
     from typing import Annotated
 
-from pydantic import Field, field_validator, model_validator, ValidationError
+from pydantic import Field, field_validator, model_validator
 
-from nskit._logging import logger_factory
 from nskit.common.configuration import BaseConfiguration, SettingsConfigDict
 from nskit.vcs.namespace_validator import ValidationEnum
+from nskit.vcs.provider_resolution import resolve_provider
 from nskit.vcs.providers import ProviderEnum
 from nskit.vcs.providers.abstract import VCSProviderSettings
 from nskit.vcs.repo import NamespaceValidationRepo
-
-logger = logger_factory.get_logger(__name__)
 
 
 class CodebaseSettings(BaseConfiguration):
@@ -35,23 +33,7 @@ class CodebaseSettings(BaseConfiguration):
     @field_validator('vcs_provider', mode='before')
     @classmethod
     def _validate_vcs_provider(cls, value):
-        if value is None:
-            for provider in cls.model_fields['vcs_provider'].annotation:
-                logger.debug(f'Trying {provider.value}, last configured will be loaded.')
-                try:
-                    if provider.extension:
-                        provider.extension()
-                    else:
-                        raise ValueError('Extension not found')
-                    # The last provider to correctly initialise will be used
-                    logger.info(f'{provider.value} Configured.')
-                    value = provider
-                except (ImportError, ValueError, ValidationError):
-                    # This provider didn't work
-                    logger.info(f'{provider.value} Not Configured.')
-        if cls.model_fields['vcs_provider'].annotation(value).extension is None:
-            raise ValueError('Extension Not Found')
-        return value
+        return resolve_provider(cls.model_fields['vcs_provider'].annotation, value)
 
     @model_validator(mode='after')
     def _validate_namespace_validation_repo_default(self):
@@ -61,7 +43,8 @@ class CodebaseSettings(BaseConfiguration):
         if isinstance(self.namespace_validation_repo, str):
             self.namespace_validation_repo = NamespaceValidationRepo(name=self.namespace_validation_repo,
                                                                      local_dir=Path(self.namespace_validation_repo),
-                                                                     provider_client=self.provider_settings.repo_client)
+                                                                     provider_client=self.provider_settings.repo_client,
+                                                                     default_branch=self.default_branch)
         return self
 
     @property

@@ -137,8 +137,8 @@ class _RepoTestCase(unittest.TestCase):
             cl.check_exists.return_value = True
             r = _Repo(name='test', provider_client=cl)
             r.delete()
-            cl.check_exists.assert_called_once_with('test')
-            cl.delete.assert_called_once_with('test')
+            cl.check_exists.assert_not_called()
+            cl.delete.assert_not_called()
 
     def test_delete_no_local_exists_no_remote(self):
         with ChDir():
@@ -218,7 +218,7 @@ class _RepoTestCase(unittest.TestCase):
             Path('test').mkdir()
             r._git_repo.working_tree_dir = Path('test')
             r.commit('x')
-            sp.check_call.assert_has_calls([call(['git', 'add', '*']), call(['git', 'commit', '-m', 'x'])])
+            sp.check_call.assert_has_calls([call(['git', 'add', '--', '*']), call(['git', 'commit', '-m', 'x'])])
 
     @patch.object(repo, 'subprocess', autospec=True)
     @patch.object(RepoClient, '__abstractmethods__', set())
@@ -229,7 +229,7 @@ class _RepoTestCase(unittest.TestCase):
             Path('test').mkdir()
             r._git_repo.working_tree_dir = Path('test')
             r.commit('x', 'a*')
-            sp.check_call.assert_has_calls([call(['git', 'add', 'a*']), call(['git', 'commit', '-m', 'x'])])
+            sp.check_call.assert_has_calls([call(['git', 'add', '--', 'a*']), call(['git', 'commit', '-m', 'x'])])
 
     @patch.object(repo, 'subprocess', autospec=True)
     @patch.object(RepoClient, '__abstractmethods__', set())
@@ -240,7 +240,7 @@ class _RepoTestCase(unittest.TestCase):
             Path('test').mkdir()
             r._git_repo.working_tree_dir = Path('test')
             r.commit('x', 'a*', hooks=False)
-            sp.check_call.assert_has_calls([call(['git', 'add', 'a*']), call(['git', 'commit', '--no-verify', '-m', 'x'])])
+            sp.check_call.assert_has_calls([call(['git', 'add', '--', 'a*']), call(['git', 'commit', '--no-verify', '-m', 'x'])])
 
     @patch.object(RepoClient, '__abstractmethods__', set())
     def test_push(self):
@@ -549,7 +549,7 @@ class NamespaceValidationRepoTestCase(unittest.TestCase):
             self.assertTrue(Path('namespaces2.yaml').exists())
             self.assertTrue(Path('README.md').exists())
             sp.check_call.assert_has_calls([
-                call(['git', 'add', 'namespaces2.yaml', 'README.md']),
+                call(['git', 'add', '--', 'namespaces2.yaml', 'README.md']),
                 call(['git', 'commit', '-m', 'Initial Namespaces Commit'])
                 ])
             with open('namespaces2.yaml') as f:
@@ -576,7 +576,7 @@ class NamespaceValidationRepoTestCase(unittest.TestCase):
             self.assertTrue(Path('namespaces.yaml').exists())
             self.assertTrue(Path('README.md').exists())
             sp.check_call.assert_has_calls([
-                call(['git', 'add', 'namespaces.yaml', 'README.md']),
+                call(['git', 'add', '--', 'namespaces.yaml', 'README.md']),
                 call(['git', 'commit', '-m', 'Initial Namespaces Commit'])
                 ])
             with open('namespaces.yaml') as f:
@@ -608,7 +608,7 @@ class NamespaceValidationRepoTestCase(unittest.TestCase):
             self.assertTrue(Path('namespaces.yaml').exists())
             self.assertTrue(Path('README.md').exists())
             sp.check_call.assert_has_calls([
-                call(['git', 'add', 'namespaces.yaml', 'README.md']),
+                call(['git', 'add', '--', 'namespaces.yaml', 'README.md']),
                 call(['git', 'commit', '-m', 'Initial Namespaces Commit'])
                 ])
             with open('namespaces.yaml') as f:
@@ -637,7 +637,7 @@ class NamespaceValidationRepoTestCase(unittest.TestCase):
             self.assertTrue(Path('namespaces.yaml').exists())
             self.assertTrue(Path('README.md').exists())
             sp.check_call.assert_has_calls([
-                call(['git', 'add', 'namespaces.yaml', 'README.md']),
+                call(['git', 'add', '--', 'namespaces.yaml', 'README.md']),
                 call(['git', 'commit', '-m', 'Initial Namespaces Commit'])
                 ])
             with open('namespaces.yaml') as f:
@@ -645,6 +645,10 @@ class NamespaceValidationRepoTestCase(unittest.TestCase):
             self.assertEqual(nsv2.options, options)
             self.assertEqual(nsv2.delimiters, _DELIMITERS)
             self.assertEqual(nsv2.repo_separator, REPO_SEPARATOR)
+            with open('README.md') as f:
+                readme = f.read()
+            self.assertIn('# abc', readme)
+            self.assertNotIn('{name}', readme)
 
 
 class RepoTestCase(unittest.TestCase):
@@ -702,7 +706,6 @@ class RepoTestCase(unittest.TestCase):
                 Repo(name='a.g.x', provider_client=cl, namespace_validation_repo=r, validation_level=ValidationEnum.warn)
             with self.assertWarns(Warning):
                 Repo(name='abc', provider_client=cl, namespace_validation_repo=r, validation_level=ValidationEnum.warn)
-        pass
 
     @patch.object(repo, 'subprocess', autospec=True)
     def test_validate_name_validation_error(self, sp):
