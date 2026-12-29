@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools >= 40.9.0", 'setuptools_scm[toml]>=6.2']
-build-backend = "setuptools.build_meta"
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
 
 
 [project]
@@ -37,7 +37,6 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-    "setuptools_scm[toml]",
     'importlib_metadata; python_version < "3.8"',
     "nox"
 ]
@@ -93,22 +92,14 @@ repository = "{{ repo.url }}"
 {% endblock EntryPoints %}
 
 # Tools
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.pdm.version]
+source = "scm"
+write_to = "src/{{ repo.src_path }}/_version.py"
+write_template = "__version__ = '{}'"
+fallback_version = "0.0.0"
 
-[tool.setuptools.package-data]
-"*" = [
-    "*.md",
-    "*.ini",
-    "*.toml",
-    "*.whl",
-    "*.bicep"
-]
-
-[tool.setuptools_scm]
-write_to ="src/{{ repo.src_path}}/_version.py"
-write_to_template = '__version__ = "{version}"'
-version_scheme = "no-guess-dev"
+[tool.pdm.build]
+includes = ["src/{{ repo.src_path }}"]
 
 [tool.mypy]
 python_version = "3.11"
