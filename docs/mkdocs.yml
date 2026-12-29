@@ -9,6 +9,8 @@ nav:
  - 'Architecture':
     - architecture/index.md
     - 'Hidden behaviour': architecture/hidden-behaviour.md
+    - 'Design notes':
+        - design/async-github-provider.md
  - 'Developing':
     - developing/index.md
     - developing/testing.md
