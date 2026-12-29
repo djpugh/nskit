@@ -60,7 +60,7 @@ class RecipeContractTestCase(unittest.TestCase):
             if Path(path).name == '__init__.py'
         ]
         self.assertEqual(len(init_content), 1)
-        self.assertIn('return _generated_version', init_content[0])
+        self.assertIn('from test_recipe._version import __version__', init_content[0])
 
     def test_generated_recipe_entry_point_loads(self):
         tree = RecipeRecipe(name='test_recipe', repo=REPO).dryrun()
