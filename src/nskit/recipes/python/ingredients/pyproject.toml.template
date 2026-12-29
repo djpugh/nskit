@@ -94,12 +94,12 @@ repository = "{{ repo.url }}"
 # Tools
 [tool.pdm.version]
 source = "scm"
-write_to = "src/{{ repo.src_path }}/_version.py"
+write_to = "{{ repo.src_path }}/_version.py"
 write_template = "__version__ = '{}'"
 fallback_version = "0.0.0"
 
 [tool.pdm.build]
-includes = ["src/{{ repo.src_path }}"]
+includes = ["src/"]
 
 [tool.mypy]
 python_version = "3.11"
