@@ -10,7 +10,7 @@ This page records behaviour that is easy to miss when reading the public API. It
 | ``CodebaseSettings.provider_settings`` | Instantiates and caches the selected provider's settings on first access. |
 | ``NamespaceValidationRepo.validator`` | Clones the namespace repository if needed, checks out the default branch, pulls it, reads ``namespaces.yaml`` and caches the validator. |
 | ``Repo(name=..., validation_level=strict/warn)`` | Accesses the namespace validator. With a namespace repository this can clone, pull and read from disk during model validation. |
-| ``GithubRepoClient(...)`` | Performs API calls to resolve the organisation or authenticated user. Newer ``ghapi`` clients are put in synchronous mode explicitly. |
+| ``GithubRepoClient(...)`` | Performs API calls to resolve the organisation or authenticated user. Uses ``ghapi`` 1.x, whose API is synchronous; ghapi 2.x is excluded until an async provider interface is designed. |
 | ``LicenseFile`` content | Calls the GitHub licence API on first use and caches the result by licence. |
 
 Prefer passing an already-loaded ``NamespaceValidator`` or a repository with a loaded validator when a caller needs validation to stay local.
@@ -124,11 +124,10 @@ Providers distinguish a definitive missing repository from other failures:
 
 ## Versioning
 
-Version resolution uses, in order:
+Version resolution is split between build time and runtime:
 
-1. ``setuptools_scm`` in a source checkout.
-2. The generated ``_version.py`` file.
-3. Installed package metadata.
-4. ``0+unknown``.
+1. PDM's SCM integration reads ``[tool.pdm.version]`` and writes ``_version.py`` during the build.
+2. At runtime, ``nskit`` imports ``__version__`` from that generated module.
+3. If the module is absent, such as in an unbuilt source checkout, the fallback is ``0.0.0``.
 
-There are no function-local fallback imports. The generated recipe ``__init__.py`` follows the same order, so generated projects behave like ``nskit`` itself.
+The generated Python project recipe uses the same pattern. There are no runtime ``setuptools_scm`` calls, function-local fallback imports, or installed-metadata lookups.
