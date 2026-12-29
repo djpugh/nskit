@@ -37,7 +37,7 @@ specific subfolders can be passed to the test tag in nox: ``nox -t test -- <subf
 
 ## Versioning
 
-It is important to track and version code, and to aid that with the python packages and models, ``setuptools_scm`` is used.
+It is important to track and version code. PDM's SCM versioning (``[tool.pdm.version]`` with ``source = "scm"``) is used.
 This links the version reported at ``__version__`` to the git tag (+ commit hash if appropriate), to reduce the amount of
 places that need editing when changing versions.
 
