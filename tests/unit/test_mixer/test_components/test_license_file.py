@@ -51,7 +51,7 @@ class LicenseFileTestCase(unittest.TestCase):
         # We need to clear the cache here on the test
         _get_license_content.cache_clear()
         self.assertEqual(f'{date.today().year} test_repo Developers abc', LicenseFile().render_content({'license': 'mit', 'repo':{'name': 'test_repo'}}))
-        GhApi.assert_called_once_with(sync=True)
+        GhApi.assert_called_once_with()
         GhApi().licenses.get.assert_called_once_with('mit')
         GhApi().licenses.get.reset_mock()
         GhApi.reset_mock()

@@ -35,20 +35,13 @@ class GithubRepoClientTestCase(unittest.TestCase):
             interactive=False,
             _env_file=None
         )
-        sync_patch = patch(
-            'nskit.vcs.providers.github.ghapi_sync_kwargs',
-            return_value={'sync': True}
-        )
-        sync_patch.start()
-        self.addCleanup(sync_patch.stop)
 
     @patch('nskit.vcs.providers.github.GhApi')
-    def test_client_uses_synchronous_ghapi(self, ghapi):
+    def test_client_uses_token_and_host(self, ghapi):
         client = GithubRepoClient(self.settings)
         ghapi.assert_called_once_with(
             token='secret',
-            gh_host='https://api.github.com',
-            sync=True
+            gh_host='https://api.github.com'
         )
         self.assertIsNotNone(client)
 

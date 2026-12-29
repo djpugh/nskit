@@ -11,7 +11,6 @@ except ImportError:
 from pydantic import Field, field_validator, HttpUrl, SecretStr, ValidationInfo
 
 from nskit.common.configuration import BaseConfiguration, SettingsConfigDict
-from nskit.common.ghapi_compat import ghapi_sync_kwargs
 from nskit.vcs.providers.abstract import RepoClient, VCSProviderSettings
 from nskit.vcs.providers.exceptions import (
     ProviderAuthenticationError,
@@ -89,8 +88,7 @@ class GithubRepoClient(RepoClient):
             )
         self._github = GhApi(
             token=token,
-            gh_host=str(config.url).rstrip('/'),
-            **ghapi_sync_kwargs(GhApi)
+            gh_host=str(config.url).rstrip('/')
         )
         # If the organisation is set, we get it, and assume that the token is valid
         # Otherwise default to the user
