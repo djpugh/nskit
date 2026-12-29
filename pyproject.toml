@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools >= 40.9.0", 'setuptools_scm[toml]>=6.2']
-build-backend = "setuptools.build_meta"
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
 
 
 [project]
@@ -41,7 +41,7 @@ dependencies = [
     "python-dotenv",
     "ruamel.yaml",
     "tomlkit",
-    'ghapi',
+    'ghapi>=1.0.6,<2',
     'typing-extensions; python_version < "3.12"',
     'backports.entry-points-selectable; python_version < "3.10"',
     'importlib_metadata; python_version < "3.11"',
@@ -57,10 +57,9 @@ azure_devops = [
     "azure_devops_artifacts_helpers",
 ]
 github = [
-    "ghapi"
+    "ghapi>=1.0.6,<2"
 ]
 dev = [
-    "setuptools_scm[toml]",
     'importlib_metadata; python_version < "3.8"',
     "nox",
     'tomli; python_version < "3.11"',
@@ -135,23 +134,14 @@ default = "nskit.mixer.utilities:_EnvironmentFactory.default_environment"
 # [project.entry-points."nskit.mixer.environment.extensions"]
 
 # Tools
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.pdm.version]
+source = "scm"
+write_to = "src/nskit/_version.py"
+write_template = "__version__ = '{}'"
+fallback_version = "0.0.0"
 
-[tool.setuptools.package-data]
-"*" = [
-    "*.md",
-    "*.ini",
-    "*.toml",
-    "*.whl",
-    "*.template",
-    "*.bicep"
-]
-
-[tool.setuptools_scm]
-write_to ="src/nskit/_version.py"
-write_to_template = '__version__ = "{version}"'
-version_scheme = "no-guess-dev"
+[tool.pdm.build]
+includes = ["src/nskit"]
 
 [tool.mypy]
 python_version = "3.11"
