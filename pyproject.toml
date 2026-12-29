@@ -136,12 +136,12 @@ default = "nskit.mixer.utilities:_EnvironmentFactory.default_environment"
 # Tools
 [tool.pdm.version]
 source = "scm"
-write_to = "src/nskit/_version.py"
+write_to = "nskit/_version.py"
 write_template = "__version__ = '{}'"
 fallback_version = "0.0.0"
 
 [tool.pdm.build]
-includes = ["src/nskit"]
+includes = ["src/"]
 
 [tool.mypy]
 python_version = "3.11"
