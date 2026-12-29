@@ -1,8 +1,10 @@
 # Async GitHub provider design
 
-Status: proposed, not scheduled for the current PR stack.
+Status: proposed. Python 3.11+ is accepted for new releases; implementation is not scheduled for the current PR stack.
 
 ## Summary
+
+New nskit releases will require Python 3.11 or later. Existing releases remain available; they are not yanked. This removes the version constraint on ghapi 2.x and lets the async adapter use native async ghapi.
 
 Keep nskit's public API synchronous for now. If a service needs non-blocking GitHub operations, add an opt-in async provider and an async codebase facade beside the synchronous API. Do not make the existing `Codebase`, `Repo` or recipe APIs async in place.
 
@@ -22,9 +24,9 @@ flowchart LR
     AsyncCodebase --> Namespace["Pre-loaded namespace validator"]
 ```
 
-The affected contracts are:
+The async adapter will mirror these synchronous contracts:
 
-* `RepoClient.create`, `delete`, `check_exists`, `list` and URL methods become awaitable.
+* `AsyncRepoClient.create`, `delete`, `check_exists`, `list` and URL methods are awaitable. The synchronous `RepoClient` methods remain unchanged.
 * `GithubRepoClient` must stop performing organisation and user lookups in its constructor. Those calls need an async `connect` method or an async factory.
 * `Repo.url`, `Repo.clone_url`, `Repo.exists` and `NamespaceValidationRepo.validator` cannot remain properties that perform I/O. Async callers need methods that can be awaited.
 * `Repo` and `NamespaceValidationRepo` model validators must become pure. A validator cannot await a namespace repository clone or pull. Load the validator first and pass it into the model.
@@ -41,11 +43,11 @@ Rejected for the current release line. It changes public method signatures, inva
 
 ### 2. Use ghapi 2.x async in a new provider
 
-This is the natural ghapi design, but the ghapi 2.x version available in the review environment requires Python 3.11 or later. nskit currently supports Python 3.8 through 3.12. Choosing this option means either dropping older Python versions for the async path or maintaining two provider implementations.
+Selected. ghapi 2.x defaults to async endpoint methods, and the version available in the review environment requires Python 3.11 or later. The new Python floor removes the need to maintain a separate compatibility path for older interpreters.
 
 ### 3. Use an async HTTP client for the GitHub provider
 
-This keeps Python 3.8 through 3.12 support. The provider needs a small GitHub surface: user and organisation lookup, repository get/create/delete/list, and the licence endpoint if licence fetching is included. The cost is owning pagination, error mapping and authentication instead of delegating them to ghapi.
+Rejected now that Python 3.11+ is acceptable. This would preserve older interpreters, but it would make nskit own pagination, error mapping and authentication instead of using ghapi. Revisit only if ghapi 2.x proves unsuitable.
 
 ### 4. Offload synchronous calls to threads
 
@@ -55,13 +57,15 @@ This keeps one implementation and avoids blocking an event loop, but it does not
 
 If there is a concrete service consumer that needs non-blocking GitHub calls:
 
-1. Add an `AsyncRepoClient` interface beside `RepoClient`. Keep the synchronous interface unchanged.
-2. Implement `AsyncGithubRepoClient` with an async `connect` method and awaitable repository operations. Use ghapi 2.x only if the project can require Python 3.11+ for that path. Otherwise use an async HTTP client.
-3. Add an `AsyncCodebase` facade. Keep `Codebase` as the synchronous implementation. Do not add `asyncio.run()` wrappers to the synchronous API.
-4. Load namespace data before model construction. Validation becomes a pure operation on a loaded validator.
-5. Run GitPython and installer operations with `asyncio.to_thread`, or the Python 3.8-compatible executor equivalent. Bound concurrent clones. Keep installs into a shared virtualenv sequential.
-6. Leave recipe rendering synchronous. `LicenseFile` should stay on the synchronous client unless there is a measured need to prefetch licences asynchronously.
-7. Migrate one real consumer, measure it, then decide whether to expand the async surface.
+1. Raise the support floor to Python 3.11. Update `requires-python`, classifiers, CI matrices, nox sessions and the generated project template. Keep old releases available.
+2. Move to ghapi 2.x. The synchronous provider and licence client must pass `sync=True`; the async adapter will use native async methods.
+3. Add an `AsyncRepoClient` interface beside `RepoClient`. Keep the synchronous interface unchanged.
+4. Implement `AsyncGithubRepoClient` with an async `connect` method and awaitable repository operations.
+5. Add an `AsyncCodebase` facade. Keep `Codebase` as the synchronous implementation. Do not add `asyncio.run()` wrappers to the synchronous API.
+6. Load namespace data before model construction. Validation becomes a pure operation on a loaded validator.
+7. Run GitPython and installer operations with `asyncio.to_thread`. Bound concurrent clones. Keep installs into a shared virtualenv sequential.
+8. Leave recipe rendering synchronous. `LicenseFile` should stay on the synchronous client unless there is a measured need to prefetch licences asynchronously.
+9. Migrate one real consumer, measure it, then decide whether to expand the async surface.
 
 If there is no such consumer, keep the synchronous provider and skip the async work. A bounded thread pool for concurrent clones is a smaller improvement that does not change the public API.
 
@@ -89,17 +93,15 @@ Given the existing synchronous callers, when the async adapter is added, then th
 
 ## Proposed slices
 
-1. Record the Python-version decision and prove the chosen async transport against a local fake server.
-2. Add the async provider interface and GitHub adapter, with contract tests.
-3. Add async namespace loading and the async repository facade.
-4. Add `AsyncCodebase`, thread-offloaded Git/installer work and cleanup behaviour.
-5. Migrate one consumer and compare latency and failure behaviour with the synchronous path.
+1. Raise the Python floor and update package metadata, CI, nox and generated templates. Confirm Python 3.11 and 3.12 builds.
+2. Move the synchronous ghapi calls to `sync=True` on ghapi 2.x and verify the existing suite.
+3. Add the async provider interface and GitHub adapter, with contract tests against a local fake server.
+4. Add async namespace loading and the async repository facade.
+5. Add `AsyncCodebase`, thread-offloaded Git/installer work and cleanup behaviour.
+6. Migrate one consumer and compare latency and failure behaviour with the synchronous path.
 
-## Decision needed
+## Decision
 
-Can the async path require Python 3.11 or later?
+New nskit releases require Python 3.11 or later. Existing releases stay available for older interpreters. The async adapter will use ghapi 2.x native async, while synchronous code paths use ghapi's explicit `sync=True` mode.
 
-* **Yes:** use ghapi 2.x native async for the async adapter.
-* **No:** use an async HTTP client for the small GitHub surface, or defer async.
-
-The recommended answer is to defer unless a consumer needs it. If a consumer exists and Python 3.8 support must remain, use the async HTTP client.
+The Python decision removes the transport blocker. It does not create a consumer. Async implementation remains unscheduled until a service needs non-blocking GitHub operations.
