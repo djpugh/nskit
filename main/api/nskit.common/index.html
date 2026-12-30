@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -4381,7 +4381,7 @@
           <tr class="doc-section-item">
             <td><code>environ</code></td>
             <td>
-                  <code><span title="typing.Optional">Optional</span>[<span title="Dict">Dict</span>[<span title="str">str</span>, <span title="str">str</span>]]</code>
+                  <code><span title="typing.Optional">Optional</span>[Dict[<span title="str">str</span>, <span title="str">str</span>]]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4392,7 +4392,7 @@
           <tr class="doc-section-item">
             <td><code>override</code></td>
             <td>
-                  <code><span title="typing.Optional">Optional</span>[<span title="Dict">Dict</span>[<span title="str">str</span>, <span title="str">str</span>]]</code>
+                  <code><span title="typing.Optional">Optional</span>[Dict[<span title="str">str</span>, <span title="str">str</span>]]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4403,7 +4403,7 @@
           <tr class="doc-section-item">
             <td><code>remove</code></td>
             <td>
-                  <code><span title="typing.Optional">Optional</span>[<span title="List">List</span>[<span title="str">str</span>]]</code>
+                  <code><span title="typing.Optional">Optional</span>[List[<span title="str">str</span>]]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5133,16 +5133,34 @@
 
     <div class="doc doc-contents ">
 
-        <p>Dump JSON to file.</p>
+        <p>Dump JSON to file (compact by default). <code>option</code> is deprecated and ignored, see :func:<code>dumps</code>.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/nskit/common/io/json.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-27">27</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.dump--source--__codelineno-0-25" name="nskit.common.io.json.dump--source--__codelineno-0-25"></a><span class="k">def</span><span class="w"> </span><span class="nf">dump</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">f</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">option</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="nskit.common.io.json.dump--source--__codelineno-0-26" name="nskit.common.io.json.dump--source--__codelineno-0-26"></a><span class="w">    </span><span class="sd">"""Dump JSON to file."""</span>
-<a id="nskit.common.io.json.dump--source--__codelineno-0-27" name="nskit.common.io.json.dump--source--__codelineno-0-27"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">,</span> <span class="n">option</span><span class="o">=</span><span class="n">option</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dump--source--__codelineno-0-49">49</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.dump--source--__codelineno-0-38" name="nskit.common.io.json.dump--source--__codelineno-0-38"></a><span class="k">def</span><span class="w"> </span><span class="nf">dump</span><span class="p">(</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-39" name="nskit.common.io.json.dump--source--__codelineno-0-39"></a>    <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">f</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">option</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-40" name="nskit.common.io.json.dump--source--__codelineno-0-40"></a><span class="p">):</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-41" name="nskit.common.io.json.dump--source--__codelineno-0-41"></a><span class="w">    </span><span class="sd">"""Dump JSON to file (compact by default). ``option`` is deprecated and ignored, see :func:`dumps`."""</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-42" name="nskit.common.io.json.dump--source--__codelineno-0-42"></a>    <span class="k">if</span> <span class="n">option</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-43" name="nskit.common.io.json.dump--source--__codelineno-0-43"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-44" name="nskit.common.io.json.dump--source--__codelineno-0-44"></a>            <span class="s2">"The orjson-specific 'option' argument is deprecated and ignored; nskit.common.io.json now uses stdlib json. "</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-45" name="nskit.common.io.json.dump--source--__codelineno-0-45"></a>            <span class="s2">"Use stdlib keyword arguments such as indent or sort_keys instead."</span><span class="p">,</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-46" name="nskit.common.io.json.dump--source--__codelineno-0-46"></a>            <span class="ne">DeprecationWarning</span><span class="p">,</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-47" name="nskit.common.io.json.dump--source--__codelineno-0-47"></a>            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-48" name="nskit.common.io.json.dump--source--__codelineno-0-48"></a>        <span class="p">)</span>
+<a id="nskit.common.io.json.dump--source--__codelineno-0-49" name="nskit.common.io.json.dump--source--__codelineno-0-49"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5160,16 +5178,42 @@
 
     <div class="doc doc-contents ">
 
-        <p>Dump JSON to string.</p>
+        <p>Dump JSON to string (compact by default).</p>
+<p><code>option</code> was an orjson-specific flag and is deprecated. It is ignored; use stdlib
+<code>json.dumps</code> keyword arguments (e.g. <code>indent</code>, <code>sort_keys</code>) instead.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/nskit/common/io/json.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-17">17</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.dumps--source--__codelineno-0-15" name="nskit.common.io.json.dumps--source--__codelineno-0-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">option</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="nskit.common.io.json.dumps--source--__codelineno-0-16" name="nskit.common.io.json.dumps--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">"""Dump JSON to string."""</span>
-<a id="nskit.common.io.json.dumps--source--__codelineno-0-17" name="nskit.common.io.json.dumps--source--__codelineno-0-17"></a>    <span class="k">return</span> <span class="n">orjson</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">,</span> <span class="n">option</span><span class="o">=</span><span class="n">option</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-16">16</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-17">17</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-26">26</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#nskit.common.io.json.dumps--source--__codelineno-0-30">30</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.dumps--source--__codelineno-0-16" name="nskit.common.io.json.dumps--source--__codelineno-0-16"></a><span class="k">def</span><span class="w"> </span><span class="nf">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">option</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-17" name="nskit.common.io.json.dumps--source--__codelineno-0-17"></a><span class="w">    </span><span class="sd">"""Dump JSON to string (compact by default).</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-18" name="nskit.common.io.json.dumps--source--__codelineno-0-18"></a>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-19" name="nskit.common.io.json.dumps--source--__codelineno-0-19"></a><span class="sd">    ``option`` was an orjson-specific flag and is deprecated. It is ignored; use stdlib</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-20" name="nskit.common.io.json.dumps--source--__codelineno-0-20"></a><span class="sd">    ``json.dumps`` keyword arguments (e.g. ``indent``, ``sort_keys``) instead.</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-21" name="nskit.common.io.json.dumps--source--__codelineno-0-21"></a><span class="sd">    """</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-22" name="nskit.common.io.json.dumps--source--__codelineno-0-22"></a>    <span class="k">if</span> <span class="n">option</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-23" name="nskit.common.io.json.dumps--source--__codelineno-0-23"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-24" name="nskit.common.io.json.dumps--source--__codelineno-0-24"></a>            <span class="s2">"The orjson-specific 'option' argument is deprecated and ignored; nskit.common.io.json now uses stdlib json. "</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-25" name="nskit.common.io.json.dumps--source--__codelineno-0-25"></a>            <span class="s2">"Use stdlib keyword arguments such as indent or sort_keys instead."</span><span class="p">,</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-26" name="nskit.common.io.json.dumps--source--__codelineno-0-26"></a>            <span class="ne">DeprecationWarning</span><span class="p">,</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-27" name="nskit.common.io.json.dumps--source--__codelineno-0-27"></a>            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-28" name="nskit.common.io.json.dumps--source--__codelineno-0-28"></a>        <span class="p">)</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-29" name="nskit.common.io.json.dumps--source--__codelineno-0-29"></a>    <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"separators"</span><span class="p">,</span> <span class="n">_COMPACT_SEPARATORS</span><span class="p">)</span>
+<a id="nskit.common.io.json.dumps--source--__codelineno-0-30" name="nskit.common.io.json.dumps--source--__codelineno-0-30"></a>    <span class="k">return</span> <span class="n">_json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5192,11 +5236,11 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/nskit/common/io/json.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-22">22</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.load--source--__codelineno-0-20" name="nskit.common.io.json.load--source--__codelineno-0-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">fp</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="nskit.common.io.json.load--source--__codelineno-0-21" name="nskit.common.io.json.load--source--__codelineno-0-21"></a><span class="w">    </span><span class="sd">"""Load JSON from file."""</span>
-<a id="nskit.common.io.json.load--source--__codelineno-0-22" name="nskit.common.io.json.load--source--__codelineno-0-22"></a>    <span class="k">return</span> <span class="n">loads</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">read</span><span class="p">(),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#nskit.common.io.json.load--source--__codelineno-0-35">35</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.load--source--__codelineno-0-33" name="nskit.common.io.json.load--source--__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">fp</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<a id="nskit.common.io.json.load--source--__codelineno-0-34" name="nskit.common.io.json.load--source--__codelineno-0-34"></a><span class="w">    </span><span class="sd">"""Load JSON from file."""</span>
+<a id="nskit.common.io.json.load--source--__codelineno-0-35" name="nskit.common.io.json.load--source--__codelineno-0-35"></a>    <span class="k">return</span> <span class="n">loads</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">read</span><span class="p">(),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5219,11 +5263,11 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/nskit/common/io/json.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-10">10</a></span>
-<span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-12">12</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.loads--source--__codelineno-0-10" name="nskit.common.io.json.loads--source--__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">loads</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="nskit.common.io.json.loads--source--__codelineno-0-11" name="nskit.common.io.json.loads--source--__codelineno-0-11"></a><span class="w">    </span><span class="sd">"""Load JSON from string."""</span>
-<a id="nskit.common.io.json.loads--source--__codelineno-0-12" name="nskit.common.io.json.loads--source--__codelineno-0-12"></a>    <span class="k">return</span> <span class="n">orjson</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#nskit.common.io.json.loads--source--__codelineno-0-13">13</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.common.io.json.loads--source--__codelineno-0-11" name="nskit.common.io.json.loads--source--__codelineno-0-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">loads</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<a id="nskit.common.io.json.loads--source--__codelineno-0-12" name="nskit.common.io.json.loads--source--__codelineno-0-12"></a><span class="w">    </span><span class="sd">"""Load JSON from string."""</span>
+<a id="nskit.common.io.json.loads--source--__codelineno-0-13" name="nskit.common.io.json.loads--source--__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">_json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -6145,7 +6189,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.prefetch", "navigation.progress", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
