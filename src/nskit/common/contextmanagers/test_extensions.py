@@ -79,6 +79,8 @@ class _TestExtensionFinder(MetadataPathFinder):
 class TestExtension(ContextDecorator):
     """Context manager for running a test of an entrypoint."""
 
+    __test__ = False
+
     def __init__(self, name: str, group: str, entrypoint: type, *, solo: bool = False):
         """Initialise the context manager.
 
