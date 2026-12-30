@@ -3134,72 +3134,86 @@
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/nskit/vcs/namespace_validator.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-49">49</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94">94</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96">96</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31"></a><span class="k">class</span><span class="w"> </span><span class="nc">NamespaceValidator</span><span class="p">(</span><span class="n">BaseConfiguration</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31"> 31</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-32"> 32</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-33"> 33</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-34"> 34</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-35"> 35</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-36"> 36</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-37"> 37</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-38"> 38</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-39"> 39</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-40"> 40</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-41"> 41</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-42"> 42</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-43"> 43</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-44"> 44</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-45"> 45</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-46"> 46</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-47"> 47</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-48"> 48</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-49"> 49</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-50"> 50</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-51"> 51</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-52"> 52</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-53"> 53</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-54"> 54</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-55"> 55</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-56"> 56</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-57"> 57</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-58"> 58</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-59"> 59</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-60"> 60</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-61"> 61</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-110">110</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-31"></a><span class="k">class</span><span class="w"> </span><span class="nc">NamespaceValidator</span><span class="p">(</span><span class="n">BaseConfiguration</span><span class="p">):</span>
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-32" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-32"></a><span class="w">    </span><span class="sd">"""Namespace Validator object."""</span>
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-33" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-33"></a>
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-34" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-34"></a>    <span class="n">options</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NamespaceOptionsType</span><span class="p">]</span>
@@ -3243,28 +3257,42 @@
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-72" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-72"></a>            <span class="n">message</span> <span class="o">=</span> <span class="s2">"no constraints set"</span>
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-73" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-73"></a>        <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">message</span>
 <a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-74" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-74"></a>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name_parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">partial_namespace</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]]):</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76"></a>        <span class="n">not_matched</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77"></a>        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">partial_namespace</span><span class="p">:</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78"></a>            <span class="c1"># If it is a dict, then there are mappings of &lt;section&gt;: [&lt;subsection 1&gt;, &lt;subsection 2&gt;]</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79"></a>            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80"></a>                <span class="k">for</span> <span class="n">sub_key</span><span class="p">,</span> <span class="n">new_partial_namespace</span> <span class="ow">in</span> <span class="n">key</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81"></a>                    <span class="k">if</span> <span class="n">sub_key</span> <span class="o">==</span> <span class="n">name_parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82"></a>                        <span class="c1"># This maps to a section with subsections, so we need to validate those</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83"></a>                        <span class="n">result</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validate_level</span><span class="p">(</span><span class="n">name_parts</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">new_partial_namespace</span><span class="p">)</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84"></a>                        <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="p">:</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85"></a>                            <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">sub_key</span><span class="p">)</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86"></a>                        <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">message</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87"></a>                    <span class="n">not_matched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sub_key</span><span class="p">)</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88"></a>            <span class="c1"># Otherwise it is a string</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89"></a>            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="n">name_parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90"></a>                <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"ok"</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91"></a>            <span class="k">else</span><span class="p">:</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92"></a>                <span class="n">not_matched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93"></a>        <span class="k">return</span> <span class="p">(</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94"></a>            <span class="kc">False</span><span class="p">,</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95"></a>            <span class="sa">f</span><span class="s2">"Does not match valid names for </span><span class="se">{{</span><span class="s2">key</span><span class="se">}}</span><span class="s2">: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">not_matched</span><span class="p">)</span><span class="si">}</span><span class="s2">, with delimiters: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">delimiters</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96"></a>        <span class="p">)</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-75"></a>    <span class="nd">@staticmethod</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-76"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_level_names</span><span class="p">(</span><span class="n">partial_namespace</span><span class="p">:</span> <span class="n">NamespaceOptionsType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-77"></a><span class="w">        </span><span class="sd">"""Return the names allowed at this level: plain names and the keys of nested levels."""</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-78"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">partial_namespace</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">entry</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">entry</span><span class="p">])]</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-79"></a>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-80"></a>    <span class="nd">@staticmethod</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-81"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_match</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">partial_namespace</span><span class="p">:</span> <span class="n">NamespaceOptionsType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NamespaceOptionsType</span><span class="p">]]:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-82"></a><span class="w">        </span><span class="sd">"""Find the first entry matching ``part``.</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-83"></a>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-84"></a><span class="sd">        Returns ``(matched, sub_levels)``. ``sub_levels`` is ``None`` for a plain name, which</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-85"></a><span class="sd">        accepts anything after it, and the nested options for a level with sub-levels.</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-86"></a><span class="sd">        """</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-87"></a>        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">partial_namespace</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-88"></a>            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-89"></a>                <span class="k">if</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-90"></a>                    <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">entry</span><span class="p">[</span><span class="n">part</span><span class="p">]</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-91"></a>            <span class="k">elif</span> <span class="n">entry</span> <span class="o">==</span> <span class="n">part</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-92"></a>                <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">None</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-93"></a>        <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">None</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-94"></a>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-95"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name_parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">partial_namespace</span><span class="p">:</span> <span class="n">NamespaceOptionsType</span><span class="p">):</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-96"></a>        <span class="n">allowed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_level_names</span><span class="p">(</span><span class="n">partial_namespace</span><span class="p">)</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-97" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-97"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">name_parts</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-98" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-98"></a>            <span class="c1"># The name stopped at a level that has sub-levels, e.g. "a" when "a" requires "a-b".</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-99" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-99"></a>            <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Incomplete name for </span><span class="se">{{</span><span class="s2">key</span><span class="se">}}</span><span class="s2">: expected one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">allowed</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-100" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-100"></a>        <span class="n">part</span> <span class="o">=</span> <span class="n">name_parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-101" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-101"></a>        <span class="n">matched</span><span class="p">,</span> <span class="n">sub_levels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_match</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">partial_namespace</span><span class="p">)</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-102" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-102"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">matched</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-103" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-103"></a>            <span class="k">return</span> <span class="p">(</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-104" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-104"></a>                <span class="kc">False</span><span class="p">,</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-105" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-105"></a>                <span class="sa">f</span><span class="s2">"Does not match valid names for </span><span class="se">{{</span><span class="s2">key</span><span class="se">}}</span><span class="s2">: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">allowed</span><span class="p">)</span><span class="si">}</span><span class="s2">, with delimiters: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">delimiters</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-106" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-106"></a>            <span class="p">)</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-107" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-107"></a>        <span class="k">if</span> <span class="n">sub_levels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-108" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-108"></a>            <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"ok"</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-109" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-109"></a>        <span class="n">result</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validate_level</span><span class="p">(</span><span class="n">name_parts</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">sub_levels</span><span class="p">)</span>
+<a id="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-110" name="nskit.vcs.namespace_validator.NamespaceValidator--source--__codelineno-0-110"></a>        <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">message</span> <span class="k">if</span> <span class="n">result</span> <span class="k">else</span> <span class="n">message</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">part</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
