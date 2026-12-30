@@ -72,25 +72,39 @@ class NamespaceValidator(BaseConfiguration):
             message = "no constraints set"
         return result, message
 
-    def _validate_level(self, name_parts: list[str], partial_namespace: list[Union[str, dict]]):
-        not_matched = []
-        for key in partial_namespace:
-            # If it is a dict, then there are mappings of <section>: [<subsection 1>, <subsection 2>]
-            if isinstance(key, dict):
-                for sub_key, new_partial_namespace in key.items():
-                    if sub_key == name_parts[0]:
-                        # This maps to a section with subsections, so we need to validate those
-                        result, message = self._validate_level(name_parts[1:], new_partial_namespace)
-                        if not result:
-                            message = message.format(key=sub_key)
-                        return result, message
-                    not_matched.append(sub_key)
-            # Otherwise it is a string
-            elif key == name_parts[0]:
-                return True, "ok"
-            else:
-                not_matched.append(key)
-        return (
-            False,
-            f"Does not match valid names for {{key}}: {', '.join(not_matched)}, with delimiters: {self.delimiters}",
-        )
+    @staticmethod
+    def _level_names(partial_namespace: NamespaceOptionsType) -> list[str]:
+        """Return the names allowed at this level: plain names and the keys of nested levels."""
+        return [name for entry in partial_namespace for name in (entry if isinstance(entry, dict) else [entry])]
+
+    @staticmethod
+    def _match(part: str, partial_namespace: NamespaceOptionsType) -> tuple[bool, Optional[NamespaceOptionsType]]:
+        """Find the first entry matching ``part``.
+
+        Returns ``(matched, sub_levels)``. ``sub_levels`` is ``None`` for a plain name, which
+        accepts anything after it, and the nested options for a level with sub-levels.
+        """
+        for entry in partial_namespace:
+            if isinstance(entry, dict):
+                if part in entry:
+                    return True, entry[part]
+            elif entry == part:
+                return True, None
+        return False, None
+
+    def _validate_level(self, name_parts: list[str], partial_namespace: NamespaceOptionsType):
+        allowed = self._level_names(partial_namespace)
+        if not name_parts:
+            # The name stopped at a level that has sub-levels, e.g. "a" when "a" requires "a-b".
+            return False, f"Incomplete name for {{key}}: expected one of {', '.join(allowed)}"
+        part = name_parts[0]
+        matched, sub_levels = self._match(part, partial_namespace)
+        if not matched:
+            return (
+                False,
+                f"Does not match valid names for {{key}}: {', '.join(allowed)}, with delimiters: {self.delimiters}",
+            )
+        if sub_levels is None:
+            return True, "ok"
+        result, message = self._validate_level(name_parts[1:], sub_levels)
+        return result, message if result else message.format(key=part)
