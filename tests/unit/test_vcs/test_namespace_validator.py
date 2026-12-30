@@ -99,6 +99,12 @@ class NamespaceValidatorTestCase(unittest.TestCase):
             (False, "Does not match valid names for <root>: a, f, with delimiters: ['.', ',', '-']"),
         )
 
+    def test_validate_name_incomplete(self):
+        """A name that stops at a level with sub-levels is invalid, not an error."""
+        nsv = NamespaceValidator(options=self.ns_options)
+        self.assertEqual(nsv.validate_name("a"), (False, "Incomplete name for a: expected one of b, e"))
+        self.assertEqual(nsv.validate_name("a.b"), (False, "Incomplete name for b: expected one of c, d"))
+
     def test_validate_name_no_constraints(self):
         nsv = NamespaceValidator(options=None)
         self.assertEqual(nsv.validate_name("a.b.c"), (True, "no constraints set"))
