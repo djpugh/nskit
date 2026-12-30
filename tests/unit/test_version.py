@@ -1,34 +1,41 @@
-import os
-import subprocess  # nosec B404
+import importlib
 import sys
+import types
 import unittest
-from pathlib import Path
 
 import nskit
 
-SOURCE_PATH = Path(__file__).resolve().parents[2] / "src"
-
-
-def _import_version(setup: str) -> str:
-    """Import nskit in a fresh interpreter after ``setup`` and return its version."""
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(SOURCE_PATH)
-    code = f"import sys, types; {setup}; import nskit; print(nskit.__version__)"
-    return subprocess.check_output([sys.executable, "-c", code], env=env, text=True).strip()  # nosec B603
+_MISSING = object()
 
 
 class VersionTestCase(unittest.TestCase):
+    def _version_with(self, version_module):
+        """Re-run ``nskit/__init__.py`` with ``nskit._version`` replaced, and return the version.
+
+        ``None`` in ``sys.modules`` makes the import raise ``ImportError``, as it does in an
+        unbuilt checkout. The original module and ``nskit.__version__`` are restored afterwards.
+        """
+        original = sys.modules.get("nskit._version", _MISSING)
+
+        def restore():
+            if original is _MISSING:
+                sys.modules.pop("nskit._version", None)
+            else:
+                sys.modules["nskit._version"] = original
+            importlib.reload(nskit)
+
+        self.addCleanup(restore)
+        sys.modules["nskit._version"] = version_module
+        return importlib.reload(nskit).__version__
+
     def test_version_is_a_non_empty_string(self):
         self.assertIsInstance(nskit.__version__, str)
         self.assertTrue(nskit.__version__)
 
     def test_missing_generated_version_uses_fallback(self):
-        self.assertEqual(_import_version("sys.modules['nskit._version'] = None"), "0.0.0")
+        self.assertEqual(self._version_with(None), "0.0.0")
 
     def test_generated_version_is_used(self):
-        setup = (
-            "module = types.ModuleType('nskit._version'); "
-            "module.__version__ = '1.2.3'; "
-            "sys.modules['nskit._version'] = module"
-        )
-        self.assertEqual(_import_version(setup), "1.2.3")
+        version_module = types.ModuleType("nskit._version")
+        version_module.__version__ = "1.2.3"
+        self.assertEqual(self._version_with(version_module), "1.2.3")
