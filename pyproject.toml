@@ -129,6 +129,9 @@ documentation = "https://djpugh.github.io/nskit"
 
 [tool.pdm.version]
 source = "scm"
+write_to = "nskit/_version.py"
+write_template = "__version__ = \"{}\"\n"
+fallback_version = "0.0.0"
 
 [tool.ruff]
 line-length = 120
