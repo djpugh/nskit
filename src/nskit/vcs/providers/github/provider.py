@@ -8,8 +8,6 @@ from enum import Enum
 from typing import Any, Optional
 
 try:
-    from fastcore.net import HTTP404NotFoundError, HTTPError
-
     # GhApi and paged are not imported here: clients are constructed via
     # nskit.common.ghapi_compat.sync_ghapi and pagination goes through
     # ghapi_compat.paged, so the synchronous forms are selected on ghapi 2.x.
@@ -25,7 +23,7 @@ from pydantic import Field, HttpUrl, SecretStr, ValidationInfo, field_validator
 
 from nskit._logging import logger_factory
 from nskit.common.configuration import BaseConfiguration, SettingsConfigDict
-from nskit.common.ghapi_compat import paged, sync_ghapi
+from nskit.common.ghapi_compat import GH_API_ERRORS, call_or_none, http_status, paged, sync_ghapi
 from nskit.vcs.providers.abstract import RepoClient, VCSProviderSettings
 from nskit.vcs.providers.github.rulesets import Ruleset
 
@@ -174,10 +172,9 @@ class GithubRepoClient(RepoClient):
         # If the organisation is set, we get it, and assume that the token is valid
         # Otherwise default to the user
         if self._config.organisation:
-            try:
-                self._github.orgs.get(self._config.organisation)
+            if call_or_none(self._github.orgs.get, self._config.organisation) is not None:
                 self._org_type = GithubOrgType.org
-            except HTTP404NotFoundError:
+            else:
                 self._github.users.get_by_username(self._config.organisation)
                 self._org_type = GithubOrgType.user
         else:
@@ -221,11 +218,7 @@ class GithubRepoClient(RepoClient):
 
     def check_exists(self, repo_name: str) -> bool:
         """Check if the repo exists in the organisation/user."""
-        try:
-            self._github.repos.get(self._config.organisation, repo_name)
-            return True
-        except HTTP404NotFoundError:
-            return False
+        return call_or_none(self._github.repos.get, self._config.organisation, repo_name) is not None
 
     def list(self) -> list[str]:
         """List the repos in the project."""
@@ -365,10 +358,7 @@ class GithubRepoClient(RepoClient):
         """
         from nskit.vcs.providers.github.rulesets import Ruleset
 
-        try:
-            response = self._github.repos.get_repo_rulesets(self._config.organisation, repo_name)
-        except HTTP404NotFoundError:
-            return []
+        response = call_or_none(self._github.repos.get_repo_rulesets, self._config.organisation, repo_name)
         raw = response if isinstance(response, list) else []
         # The list endpoint returns summaries without ``rules``; fetch each in
         # full so the parsed model reflects the actual rule set.
@@ -377,9 +367,8 @@ class GithubRepoClient(RepoClient):
             ruleset_id = summary.get("id") if hasattr(summary, "get") else None
             if ruleset_id is None:
                 continue
-            try:
-                detail = self._github.repos.get_repo_ruleset(self._config.organisation, repo_name, ruleset_id)
-            except HTTP404NotFoundError:  # pragma: no cover - race on delete
+            detail = call_or_none(self._github.repos.get_repo_ruleset, self._config.organisation, repo_name, ruleset_id)
+            if detail is None:  # pragma: no cover - race on delete
                 continue
             rulesets.append(Ruleset.from_api(dict(detail)))
         return rulesets
@@ -404,10 +393,7 @@ class GithubRepoClient(RepoClient):
             ref: Branch, tag or commit to read from. Defaults to the default branch.
         """
         kwargs = {"ref": ref} if ref else {}
-        try:
-            result = self._github.repos.get_content(self._config.organisation, repo_name, path, **kwargs)
-        except HTTP404NotFoundError:
-            return None
+        result = call_or_none(self._github.repos.get_content, self._config.organisation, repo_name, path, **kwargs)
         content = result.get("content") if hasattr(result, "get") else None
         if content is None:
             return None
@@ -432,14 +418,15 @@ class GithubRepoClient(RepoClient):
         }
         if branch:
             kwargs["branch"] = branch
-        try:
-            existing = self._github.repos.get_content(
-                self._config.organisation, repo_name, path, **({"ref": branch} if branch else {})
-            )
-            if hasattr(existing, "get") and existing.get("sha"):
-                kwargs["sha"] = existing["sha"]
-        except HTTP404NotFoundError:
-            pass
+        existing = call_or_none(
+            self._github.repos.get_content,
+            self._config.organisation,
+            repo_name,
+            path,
+            **({"ref": branch} if branch else {}),
+        )
+        if hasattr(existing, "get") and existing.get("sha"):
+            kwargs["sha"] = existing["sha"]
         self._github.repos.create_or_update_file_contents(self._config.organisation, repo_name, path, **kwargs)
         logger.info(f"Wrote {path} to {repo_name}" + (f"@{branch}" if branch else ""))
 
@@ -494,9 +481,9 @@ class GithubRepoClient(RepoClient):
             self._github.repos.create_pages_site(
                 self._config.organisation, repo_name, source={"branch": branch, "path": path}
             )
-        except HTTPError as e:
+        except GH_API_ERRORS as e:
             # 409 Conflict is GitHub's "already enabled" response.
-            if getattr(e, "code", None) == 409 or "already" in str(e).lower():
+            if http_status(e) == 409 or "already" in str(e).lower():
                 logger.info(f"Pages already enabled for {repo_name}")
                 return False
             raise
@@ -521,17 +508,13 @@ class GithubRepoClient(RepoClient):
 
     def get_release_by_tag(self, repo_name: str, tag: str) -> Optional[dict[str, Any]]:
         """Return the release for ``tag``, or ``None`` if there is not one."""
-        try:
-            return dict(self._github.repos.get_release_by_tag(self._config.organisation, repo_name, tag))
-        except HTTP404NotFoundError:
-            return None
+        release = call_or_none(self._github.repos.get_release_by_tag, self._config.organisation, repo_name, tag)
+        return dict(release) if release is not None else None
 
     def get_latest_release(self, repo_name: str) -> Optional[dict[str, Any]]:
         """Return the latest non-prerelease release, or ``None``."""
-        try:
-            return dict(self._github.repos.get_latest_release(self._config.organisation, repo_name))
-        except HTTP404NotFoundError:
-            return None
+        release = call_or_none(self._github.repos.get_latest_release, self._config.organisation, repo_name)
+        return dict(release) if release is not None else None
 
     def get_available_versions(self, repo_name: str, include_prereleases: bool = False) -> list[str]:
         """Return release tag names, newest first."""

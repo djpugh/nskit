@@ -36,13 +36,13 @@ class ChDir(ContextDecorator):
         # Handling circular imports with LoggingConfig
         logger_factory.get_logger(__name__).info(f"Changing to {self.target_dir}")
         if not self.target_dir.exists():
-            self.target_dir.mkdir()
+            self.target_dir.mkdir(parents=True, exist_ok=True)
         os.chdir(str(self.target_dir))
         if self._temp_dir:
             return self._temp_dir.__enter__()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        """Reset to the original directory."""
+        """Reset to the original directory and clean up any temporary directory."""
         os.chdir(str(self.cwd))
         if self._temp_dir:
             try:

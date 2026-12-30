@@ -24,3 +24,18 @@ class ChDirTestCase(unittest.TestCase):
                 self.assertEqual((Path(td) / "test_dir").resolve(), intermediate_dir.resolve())
             self.assertEqual(Path.cwd(), start_dir)
             self.assertNotEqual(Path.cwd(), intermediate_dir)
+
+    def test_tempdir_is_removed(self):
+        with ChDir() as temp_dir:
+            temp_path = Path(temp_dir)
+            self.assertTrue(temp_path.exists())
+        self.assertFalse(temp_path.exists())
+
+    def test_target_dir_parents_are_created(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "a" / "b"
+            with ChDir(target):
+                # Resolve both sides: on Windows the temp dir can be an 8.3 short path
+                # (RUNNER~1) that resolve() expands but Path.cwd() keeps.
+                self.assertEqual(Path.cwd().resolve(), target.resolve())
+            self.assertTrue(target.exists())

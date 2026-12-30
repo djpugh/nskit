@@ -5,12 +5,24 @@ from __future__ import annotations
 import inspect
 import re
 import unittest
+from importlib.metadata import version
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
+
+from packaging.version import Version
 
 import nskit
 from nskit.common import ghapi_compat
-from nskit.common.ghapi_compat import paged, supports_sync_flag, sync_ghapi
+from nskit.common.ghapi_compat import (
+    GH_API_ERRORS,
+    APIError,
+    call_or_none,
+    http_status,
+    paged,
+    supports_sync_flag,
+    sync_ghapi,
+)
 
 
 class TestSupportsSyncFlag(unittest.TestCase):
@@ -114,6 +126,78 @@ class TestSyncGhApi(unittest.TestCase):
         with patch("ghapi.all.GhApi", FakeGhApi):
             sync_ghapi(token="t", gh_host="https://ghe.example.com")
         self.assertEqual(captured["gh_host"], "https://ghe.example.com")
+
+
+def _http_error(status: int) -> HTTPError:
+    """The urllib base class fastcore's typed errors (ghapi 1.x) derive from."""
+    return HTTPError("https://api.github.com/test", status, "GitHub error", {}, None)
+
+
+def _errors(status: int) -> dict[str, Exception]:
+    """The error each ghapi major raises for ``status``; 2.x only when installed."""
+    errors: dict[str, Exception] = {"ghapi 1.x": _http_error(status)}
+    if APIError is not None:
+        errors["ghapi 2.x"] = APIError("GitHub error", status_code=status)
+    return errors
+
+
+class TestApiErrors(unittest.TestCase):
+    """The installed ghapi's HTTP error types."""
+
+    def test_includes_api_error_on_2x(self) -> None:
+        """ghapi 2.x raises APIError, so it must be caught alongside fastcore's errors."""
+        self.assertIn(HTTPError, GH_API_ERRORS)
+        if Version(version("ghapi")).major >= 2:
+            self.assertIsNotNone(APIError)
+            self.assertIn(APIError, GH_API_ERRORS)
+
+
+class TestHttpStatus(unittest.TestCase):
+    """Reading the status from either error family."""
+
+    def test_reads_status_from_each_family(self) -> None:
+        """1.x keeps the status in ``code`` and 2.x in ``status_code``."""
+        for label, error in _errors(404).items():
+            with self.subTest(label):
+                self.assertEqual(http_status(error), 404)
+
+    @unittest.skipIf(APIError is None, "ghapi 2.x not installed")
+    def test_ignores_api_error_provider_code(self) -> None:
+        """APIError's ``code`` is a provider error code, not the HTTP status."""
+        self.assertIsNone(http_status(APIError("boom", code="rate_limited")))
+
+    def test_non_http_errors_have_no_status(self) -> None:
+        """A network failure carries no status."""
+        self.assertIsNone(http_status(ConnectionError("reset")))
+
+
+class TestCallOrNone(unittest.TestCase):
+    """Treating 404 as a missing resource."""
+
+    def test_returns_the_response(self) -> None:
+        """Arguments are forwarded and the response returned."""
+        oper = MagicMock(return_value={"name": "repo"})
+        self.assertEqual(call_or_none(oper, "acme", "repo", ref="main"), {"name": "repo"})
+        oper.assert_called_once_with("acme", "repo", ref="main")
+
+    def test_not_found_returns_none(self) -> None:
+        """A 404 from either ghapi major returns None."""
+        for label, error in _errors(404).items():
+            with self.subTest(label):
+                self.assertIsNone(call_or_none(MagicMock(side_effect=error)))
+
+    def test_other_statuses_propagate(self) -> None:
+        """Auth, conflict and server errors are raised, not reported as missing."""
+        for status in (401, 403, 409, 500):
+            for label, error in _errors(status).items():
+                with self.subTest(label, status=status):
+                    with self.assertRaises(type(error)):
+                        call_or_none(MagicMock(side_effect=error))
+
+    def test_unrelated_errors_propagate(self) -> None:
+        """Only ghapi HTTP errors are inspected."""
+        with self.assertRaises(ConnectionError):
+            call_or_none(MagicMock(side_effect=ConnectionError("reset")))
 
 
 class TestPaged(unittest.TestCase):

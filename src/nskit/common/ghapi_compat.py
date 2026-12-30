@@ -20,13 +20,31 @@ Pagination needs the same treatment separately: on 2.x ``ghapi.all.paged`` is an
 async generator function *regardless* of the client's transport, so iterating it
 raises ``'async_generator' object is not iterable`` even against a sync client.
 2.x exports ``sync_paged`` for that; see :func:`paged`.
+
+Errors changed too. ghapi 1.x raises fastcore's status-specific subclasses of
+``urllib.error.HTTPError`` (``HTTP404NotFoundError`` and so on), with the status in
+``code``. ghapi 2.x raises a single ``APIError`` with the status in ``status_code``,
+so ``except HTTP404NotFoundError`` never matches. Use :func:`call_or_none` for
+"missing is not an error" lookups and :func:`http_status` to inspect any other
+status.
 """
 
 from __future__ import annotations
 
 import inspect
 from functools import lru_cache
-from typing import Any
+from typing import Any, Callable, Optional
+from urllib.error import HTTPError
+
+try:
+    # ghapi.core re-exports APIError on every 2.x release; the defining package moved
+    # from fastspec to fasttransport in 2.1.3.
+    from ghapi.core import APIError
+except ImportError:  # ghapi 1.x, or ghapi not installed
+    APIError = None
+
+#: Exceptions ghapi raises for an HTTP error response on the installed version.
+GH_API_ERRORS: tuple[type[Exception], ...] = (HTTPError,) if APIError is None else (HTTPError, APIError)
 
 
 @lru_cache(maxsize=1)
@@ -82,3 +100,37 @@ def paged(oper: Any, *args: Any, **kwargs: Any) -> Any:
         An iterator over pages of results.
     """
     return _pager()(oper, *args, **kwargs)
+
+
+def http_status(error: BaseException) -> Optional[int]:
+    """Return the HTTP status code of a ghapi error, or ``None`` if it has none.
+
+    Reads ``code`` from fastcore/urllib errors (ghapi 1.x) and ``status_code`` from
+    ``APIError`` (ghapi 2.x). ``APIError`` also has a ``code`` attribute, but it holds
+    a provider error code, not the HTTP status.
+    """
+    if isinstance(error, HTTPError):
+        return error.code
+    return getattr(error, "status_code", None)
+
+
+def call_or_none(oper: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    """Call a ghapi operation, returning ``None`` if GitHub responds 404 Not Found.
+
+    Every other error, including 401 and 403, propagates unchanged, so a bad token
+    is never mistaken for a missing resource.
+
+    Args:
+        oper: The ghapi operation to call, e.g. ``api.repos.get``.
+        *args: Positional arguments for the operation.
+        **kwargs: Keyword arguments for the operation.
+
+    Returns:
+        The operation's response, or ``None`` on a 404.
+    """
+    try:
+        return oper(*args, **kwargs)
+    except GH_API_ERRORS as e:
+        if http_status(e) == 404:
+            return None
+        raise

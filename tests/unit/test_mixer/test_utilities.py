@@ -1,4 +1,8 @@
+import sys
+import tempfile
 import unittest
+import zipfile
+from pathlib import Path
 from unittest.mock import DEFAULT, MagicMock, call, patch
 
 from jinja2 import ChoiceLoader
@@ -58,6 +62,19 @@ class ResourceTestCase(unittest.TestCase):
         res = ta.validate_python("nskit.mixer:__init__.py")
         value = res.load()
         self.assertIn("nskit.mixer", value)
+
+    def test_load_zipped_resource(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive_path = Path(temp_dir) / "resource_package.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("resource_package/__init__.py", "")
+                archive.writestr("resource_package/data.txt", "zipped resource")
+            sys.path.insert(0, str(archive_path))
+            try:
+                self.assertEqual(Resource("resource_package:data.txt").load(), "zipped resource")
+            finally:
+                sys.path.remove(str(archive_path))
+                sys.modules.pop("resource_package", None)
 
 
 class PkgResourcesTemplateLoaderTestCase(unittest.TestCase):
