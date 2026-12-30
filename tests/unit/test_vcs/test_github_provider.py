@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 from fastcore.net import HTTP404NotFoundError
 from pydantic import ValidationError
@@ -15,8 +16,16 @@ from nskit.vcs.providers.github.rulesets import Enforcement, Ruleset
 
 
 def _not_found() -> HTTP404NotFoundError:
-    """Build a 404 the way fastcore raises it, without a live request."""
-    return HTTP404NotFoundError("url", "hdrs", "fp")
+    """Build a 404 the way fastcore raises it, without a live request.
+
+    fastcore 2.3.31 changed the typed errors' constructor from ``(url, hdrs, fp)`` to
+    urllib's ``(url, code, msg, hdrs, fp)``. Python 3.11+ installs the new form and older
+    interpreters the old one, so initialise through ``urllib.error.HTTPError``, which
+    both forms delegate to.
+    """
+    error = HTTP404NotFoundError.__new__(HTTP404NotFoundError)
+    HTTPError.__init__(error, "https://api.github.com/test", 404, "Not Found", {}, None)
+    return error
 
 
 class GithubRepoClientTestCase(unittest.TestCase):

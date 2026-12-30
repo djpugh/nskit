@@ -128,7 +128,7 @@ jobs:
     if: >
       github.event_name == 'pull_request' &&
       (needs.changes.outputs.src || needs.changes.outputs.tests || needs.changes.outputs.root || needs.changes.outputs.workflows)
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ${{ matrix.runner || format('{0}-latest', matrix.os) }}
     permissions:
       checks: write
       pull-requests: write
@@ -147,6 +147,11 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+        include:
+          # setup-python publishes no Python 3.9 build for Ubuntu 26.04 (ubuntu-latest).
+          - os: "ubuntu"
+            py: "3.9"
+            runner: "ubuntu-24.04"
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -378,7 +383,7 @@ jobs:
     # would skip on release and take ``publish-package`` (which needs it) with it.
     needs: [build]
     if: ${{ !cancelled() && needs.build.result == 'success' && (github.event_name == 'release' || github.event_name == 'pull_request') }}
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ${{ matrix.runner || format('{0}-latest', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
@@ -392,6 +397,11 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+        include:
+          # setup-python publishes no Python 3.9 build for Ubuntu 26.04 (ubuntu-latest).
+          - os: "ubuntu"
+            py: "3.9"
+            runner: "ubuntu-24.04"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -427,6 +437,8 @@ jobs:
       - name: Run integration tests
         shell: bash
         run: pytest ./repo/tests/integration
+        env:
+          GITHUB_TOKEN: ${{ github.token}}
       - name: Run smoke tests
         shell: bash
         run: pytest ./repo/tests/smoke
