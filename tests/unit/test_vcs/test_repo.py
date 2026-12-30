@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from unittest.mock import MagicMock, NonCallableMagicMock, call, create_autospec, patch
 
@@ -131,9 +132,43 @@ class _RepoTestCase(unittest.TestCase):
             cl = self._MockedRepoClientKls()
             cl.check_exists.return_value = True
             r = _Repo(name="test", provider_client=cl)
-            r.delete()
+            r.delete(remote=True)
             cl.check_exists.assert_called_once_with("test")
             cl.delete.assert_called_once_with("test")
+
+    def test_delete_is_local_only_by_default(self):
+        """Deleting the remote cannot be undone, so it must be asked for."""
+        with ChDir():
+            Path("test/.git").mkdir(parents=True)
+            cl = self._MockedRepoClientKls()
+            cl.check_exists.return_value = True
+            r = _Repo(name="test", provider_client=cl, local_dir=Path("test"))
+            r.delete()
+            self.assertFalse(Path("test").exists())
+            cl.delete.assert_not_called()
+
+    def test_delete_refuses_the_working_directory(self):
+        """local_dir defaults to the working directory, which may be an unrelated project."""
+        with ChDir() as cwd:
+            Path(".git").mkdir()
+            Path("work.txt").write_text("unsaved")
+            cl = self._MockedRepoClientKls()
+            cl.check_exists.return_value = True
+            r = _Repo(name="some-other-repo", provider_client=cl)
+            with self.assertRaises(ValueError):
+                r.delete(remote=True)
+            self.assertTrue((Path(cwd) / "work.txt").exists())
+            cl.delete.assert_not_called()
+
+    def test_delete_refuses_a_parent_of_the_working_directory(self):
+        with ChDir() as root:
+            Path(".git").mkdir()
+            cl = self._MockedRepoClientKls()
+            r = _Repo(name="test", provider_client=cl, local_dir=Path(root))
+            with ChDir(Path(root) / "sub"):
+                with self.assertRaises(ValueError):
+                    r.delete()
+            self.assertTrue(Path(root, ".git").exists())
 
     def test_delete_no_local_exists_no_remote(self):
         with ChDir():
@@ -638,6 +673,13 @@ class RepoTestCase(unittest.TestCase):
         repo = Repo(name="abc", provider_client=cl)
         self.assertEqual(repo.name, "abc")
         self.assertEqual(repo.validation_level, ValidationEnum.none)
+
+    def test_construction_does_not_warn(self):
+        """The name validator must return the model; returning None makes pydantic warn."""
+        cl = self._MockedRepoClientKls()
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            Repo(name="abc", provider_client=cl)
 
     def test_validate_name_no_validation_level_set(self):
         cl = self._MockedRepoClientKls()
