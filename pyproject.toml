@@ -33,7 +33,6 @@ dependencies = [
     "gitpython",
     "jinja2",
     "logzero",
-    "orjson",
     "packaging",
     "pydantic[email]",
     "pydantic-settings>=2.2.0",
