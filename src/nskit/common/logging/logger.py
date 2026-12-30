@@ -5,7 +5,7 @@ from logging import LoggerAdapter
 
 from logzero import setup_logger
 
-from .config import DEFAULT_LOGLEVEL
+from .config import DEFAULT_LOGLEVEL, LoggingConfig
 
 
 class Logger(LoggerAdapter):
@@ -32,7 +32,7 @@ class Logger(LoggerAdapter):
 
             @wraps(fn)
             def wrapper(*args, **kwargs):
-                nonlocal msg, logger_kwargs
+                nonlocal msg
                 if msg is None:
                     msg = fn.__qualname__
                 result = fn(*args, **kwargs)
@@ -50,7 +50,7 @@ class Logger(LoggerAdapter):
 
             @wraps(fn)
             def wrapper(*args, **kwargs):
-                nonlocal msg, logger_kwargs
+                nonlocal msg
                 if msg is None:
                     msg = fn.__qualname__
                 getattr(self, level.lower())(msg, inputs=(args, kwargs), **logger_kwargs)
@@ -69,8 +69,6 @@ def get_logger(name, config=None, **kwargs):
     if config is None:
         config = {}
     if isinstance(config, dict):
-        from .config import LoggingConfig
-
         logging_config = LoggingConfig(**config)
     else:
         logging_config = config
