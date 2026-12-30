@@ -36,3 +36,13 @@ class JSONTestCase(unittest.TestCase):
 
     def test_py_json_dumps(self):
         self.assertEqual(json.loads(py_json.dumps({"a": 1})), {"a": 1})
+
+    def test_dumps_option_warns_and_is_ignored(self):
+        with self.assertWarns(DeprecationWarning):
+            self.assertEqual(json.dumps({"a": 1}, option=1), '{"a":1}')
+
+    def test_dump_option_warns_and_is_ignored(self):
+        s = StringIO()
+        with self.assertWarns(DeprecationWarning):
+            json.dump({"a": 1}, s, option=1)
+        self.assertEqual(s.getvalue(), '{"a":1}')
