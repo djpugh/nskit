@@ -8,15 +8,16 @@ from fastcore.net import HTTP403ForbiddenError
 from nskit.common.contextmanagers import ChDir
 from nskit.mixer.components.license_file import LicenseFile, LicenseOptionsEnum
 
-# These tests fetch licence text from the GitHub API unauthenticated, so they are
-# rate limited on shared CI runners. The error type depends on the ghapi major:
-# 1.x raises fastcore's HTTP403ForbiddenError, while 2.x wraps transport errors in
-# fastspec's APIError. Both are caught so the skip works either way.
+# These tests fetch licence text from the GitHub API, which rate limits shared CI
+# runners when no GITHUB_TOKEN is set. The error type depends on the ghapi major:
+# 1.x raises fastcore's HTTP403ForbiddenError, while 2.x raises its own APIError.
+# ghapi 2.x has moved that class between packages (fastspec, then fasttransport), so
+# import it from ghapi.core, which re-exports whichever one ghapi uses.
 _API_ERRORS: tuple = (HTTP403ForbiddenError,)
 try:
-    from fastspec.errors import APIError
-except ImportError:  # ghapi 1.x does not use fastspec
-    pass
+    from ghapi.core import APIError
+except ImportError:  # ghapi 1.x has no APIError
+    APIError = None
 else:
     _API_ERRORS += (APIError,)
 
@@ -140,26 +141,20 @@ class SkipIfRateLimitedTestCase(unittest.TestCase):
     def test_covers_both_ghapi_error_types(self):
         """Whichever ghapi is installed, its transport error is caught."""
         self.assertIn(HTTP403ForbiddenError, _API_ERRORS)
-        try:
-            from fastspec.errors import APIError
-        except ImportError:
+        if APIError is None:
             self.assertEqual(_API_ERRORS, (HTTP403ForbiddenError,))
         else:
             self.assertIn(APIError, _API_ERRORS)
 
-    @unittest.skipUnless(len(_API_ERRORS) > 1, "fastspec (ghapi 2.x) not installed")
+    @unittest.skipIf(APIError is None, "ghapi 2.x not installed")
     def test_skips_on_rate_limit(self):
-        from fastspec.errors import APIError
-
         with self.assertRaises(unittest.SkipTest):
             with skip_if_rate_limited():
                 raise APIError("API rate limit exceeded for 1.2.3.4")
 
-    @unittest.skipUnless(len(_API_ERRORS) > 1, "fastspec (ghapi 2.x) not installed")
+    @unittest.skipIf(APIError is None, "ghapi 2.x not installed")
     def test_reraises_other_api_errors(self):
         """A non-rate-limit API failure is a real result, not something to skip."""
-        from fastspec.errors import APIError
-
         with self.assertRaises(APIError):
             with skip_if_rate_limited():
                 raise APIError("Not Found")
