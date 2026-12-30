@@ -79,6 +79,8 @@ test= [
     "pytest-xdist",
     "hypothesis>=6.0.0",
     "coverage",
+    # Imports the app the API recipe generates (tests/functional/test_recipes/test_generated_versioning.py)
+    "fastapi",
     ]
 docs = [
     "mkdocs",
