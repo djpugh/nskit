@@ -4,6 +4,7 @@ Creates a logger factory object for use in the nskit library.
 """
 
 from nskit import __version__
+from nskit.common.logging.library import LibraryLoggerFactory
 
 
 class LoggerFactory:
@@ -15,9 +16,6 @@ class LoggerFactory:
 
     def get_logger(self, name, config=None, **kwargs):
         """Get the logger for a name."""
-        # Has in-class imports to avoid circular imports.
-        from nskit.common.logging.library import LibraryLoggerFactory
-
         if self._factory is None:
             self._factory = LibraryLoggerFactory("nskit", __version__)
         return self._factory.get_logger(name, config=config, **kwargs)
