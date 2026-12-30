@@ -7,25 +7,39 @@ import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
-from fastcore.net import HTTP404NotFoundError
+from fastcore.net import ExceptionsHTTP
 from pydantic import ValidationError
 
+from nskit.common.ghapi_compat import APIError
 from nskit.vcs.providers.github import GithubRepoClient, GithubSettings
 from nskit.vcs.providers.github import provider as github_module
 from nskit.vcs.providers.github.rulesets import Enforcement, Ruleset
 
 
-def _not_found() -> HTTP404NotFoundError:
-    """Build a 404 the way fastcore raises it, without a live request.
+def _fastcore_error(status: int) -> HTTPError:
+    """Build fastcore's status-specific error the way ghapi 1.x raises it, without a request.
 
     fastcore 2.3.31 changed the typed errors' constructor from ``(url, hdrs, fp)`` to
     urllib's ``(url, code, msg, hdrs, fp)``. Python 3.11+ installs the new form and older
     interpreters the old one, so initialise through ``urllib.error.HTTPError``, which
     both forms delegate to.
     """
-    error = HTTP404NotFoundError.__new__(HTTP404NotFoundError)
-    HTTPError.__init__(error, "https://api.github.com/test", 404, "Not Found", {}, None)
+    error_cls = ExceptionsHTTP[status]
+    error = error_cls.__new__(error_cls)
+    HTTPError.__init__(error, "https://api.github.com/test", status, "GitHub error", {}, None)
     return error
+
+
+def _api_errors(status: int) -> dict[str, Exception]:
+    """Return the error each ghapi major raises for ``status``, keyed by a subTest label.
+
+    ghapi 1.x raises fastcore errors and 2.x raises ``APIError``. The 2.x form is only
+    included when ghapi 2.x is installed (Python 3.10+).
+    """
+    errors: dict[str, Exception] = {"ghapi 1.x": _fastcore_error(status)}
+    if APIError is not None:
+        errors["ghapi 2.x"] = APIError("GitHub error", status_code=status)
+    return errors
 
 
 class GithubRepoClientTestCase(unittest.TestCase):
@@ -46,6 +60,68 @@ class GithubRepoClientTestCase(unittest.TestCase):
         self.org = "acme"
 
 
+class TestCheckExists(GithubRepoClientTestCase):
+    """Repository existence."""
+
+    def test_existing_repo(self) -> None:
+        """A successful lookup means the repo exists."""
+        self.api.repos.get.return_value = {"name": "repo"}
+        self.assertTrue(self.client.check_exists("repo"))
+
+    def test_missing_repo(self) -> None:
+        """A 404 means the repo does not exist."""
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get.side_effect = error
+                self.assertFalse(self.client.check_exists("repo"))
+
+    def test_auth_failures_are_not_reported_as_missing(self) -> None:
+        """A rejected token raises, so callers never try to create a repo that exists."""
+        for status in (401, 403):
+            for label, error in _api_errors(status).items():
+                with self.subTest(label, status=status):
+                    self.api.repos.get.side_effect = error
+                    with self.assertRaises(type(error)):
+                        self.client.check_exists("repo")
+
+
+class TestOwnerType(unittest.TestCase):
+    """Whether the configured organisation is an organisation or a user account."""
+
+    def _client(self, configure_api) -> GithubRepoClient:
+        with patch.object(github_module, "sync_ghapi") as gh_api_cls:
+            configure_api(gh_api_cls.return_value)
+            return GithubRepoClient(GithubSettings(token="secret-token", organisation="acme", use_gh_cli=False))
+
+    def test_organisation(self) -> None:
+        """An owner found by the organisations API is an organisation."""
+        client = self._client(lambda api: None)
+        self.assertEqual(client._org_type, github_module.GithubOrgType.org)
+
+    def test_user_account(self) -> None:
+        """An owner the organisations API reports as missing is looked up as a user."""
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+
+                def configure(api, error=error):
+                    api.orgs.get.side_effect = error
+
+                client = self._client(configure)
+                self.assertEqual(client._org_type, github_module.GithubOrgType.user)
+                client._github.users.get_by_username.assert_called_once_with("acme")
+
+    def test_auth_failure_is_raised(self) -> None:
+        """A rejected token is not mistaken for a user-owned account."""
+        for label, error in _api_errors(401).items():
+            with self.subTest(label):
+
+                def configure(api, error=error):
+                    api.orgs.get.side_effect = error
+
+                with self.assertRaises(type(error)):
+                    self._client(configure)
+
+
 class TestGetFileContents(GithubRepoClientTestCase):
     """Reading file contents."""
 
@@ -62,8 +138,10 @@ class TestGetFileContents(GithubRepoClientTestCase):
 
     def test_missing_file_returns_none(self) -> None:
         """A 404 is reported as None rather than raising."""
-        self.api.repos.get_content.side_effect = _not_found()
-        self.assertIsNone(self.client.get_file_contents("repo", "nope.yaml"))
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get_content.side_effect = error
+                self.assertIsNone(self.client.get_file_contents("repo", "nope.yaml"))
 
 
 class TestCreateOrUpdateFile(GithubRepoClientTestCase):
@@ -71,12 +149,14 @@ class TestCreateOrUpdateFile(GithubRepoClientTestCase):
 
     def test_new_file_sends_no_sha(self) -> None:
         """Creating a file omits the blob sha."""
-        self.api.repos.get_content.side_effect = _not_found()
-        self.client.create_or_update_file("repo", "a.txt", "body", "msg", branch="main")
-        _, kwargs = self.api.repos.create_or_update_file_contents.call_args
-        self.assertNotIn("sha", kwargs)
-        self.assertEqual(base64.b64decode(kwargs["content"]).decode(), "body")
-        self.assertEqual(kwargs["branch"], "main")
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get_content.side_effect = error
+                self.client.create_or_update_file("repo", "a.txt", "body", "msg", branch="main")
+                _, kwargs = self.api.repos.create_or_update_file_contents.call_args
+                self.assertNotIn("sha", kwargs)
+                self.assertEqual(base64.b64decode(kwargs["content"]).decode(), "body")
+                self.assertEqual(kwargs["branch"], "main")
 
     def test_existing_file_sends_sha(self) -> None:
         """Updating a file supplies the existing sha, which GitHub requires."""
@@ -133,10 +213,19 @@ class TestPages(GithubRepoClientTestCase):
         )
 
     def test_already_enabled_reports_false(self) -> None:
-        """An "already enabled" conflict is not an error."""
-        self.api.repos.create_pages_site.side_effect = ValueError("Pages is already enabled")
-        with patch.object(github_module, "HTTPError", ValueError):
-            self.assertFalse(self.client.enable_pages("repo"))
+        """GitHub's 409 Conflict for "already enabled" is not an error."""
+        for label, error in _api_errors(409).items():
+            with self.subTest(label):
+                self.api.repos.create_pages_site.side_effect = error
+                self.assertFalse(self.client.enable_pages("repo"))
+
+    def test_other_errors_propagate(self) -> None:
+        """Any other failure, such as a 422 for a missing branch, is raised."""
+        for label, error in _api_errors(422).items():
+            with self.subTest(label):
+                self.api.repos.create_pages_site.side_effect = error
+                with self.assertRaises(type(error)):
+                    self.client.enable_pages("repo")
 
 
 class TestReleases(GithubRepoClientTestCase):
@@ -164,13 +253,17 @@ class TestReleases(GithubRepoClientTestCase):
 
     def test_missing_tag_returns_none(self) -> None:
         """A 404 on a tag lookup is reported as None."""
-        self.api.repos.get_release_by_tag.side_effect = _not_found()
-        self.assertIsNone(self.client.get_release_by_tag("repo", "v9"))
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get_release_by_tag.side_effect = error
+                self.assertIsNone(self.client.get_release_by_tag("repo", "v9"))
 
     def test_missing_latest_release_returns_none(self) -> None:
         """A repo with no releases reports None."""
-        self.api.repos.get_latest_release.side_effect = _not_found()
-        self.assertIsNone(self.client.get_latest_release("repo"))
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get_latest_release.side_effect = error
+                self.assertIsNone(self.client.get_latest_release("repo"))
 
 
 class TestSearch(GithubRepoClientTestCase):
@@ -217,8 +310,10 @@ class TestRulesetMethods(GithubRepoClientTestCase):
 
     def test_list_returns_empty_when_absent(self) -> None:
         """A 404 yields an empty list."""
-        self.api.repos.get_repo_rulesets.side_effect = _not_found()
-        self.assertEqual(self.client.list_rulesets("repo"), [])
+        for label, error in _api_errors(404).items():
+            with self.subTest(label):
+                self.api.repos.get_repo_rulesets.side_effect = error
+                self.assertEqual(self.client.list_rulesets("repo"), [])
 
     def test_update_forwards_changes(self) -> None:
         """Enforcement changes are forwarded."""
