@@ -73,6 +73,10 @@ class NamespaceValidator(BaseConfiguration):
         return result, message
 
     def _validate_level(self, name_parts: list[str], partial_namespace: list[Union[str, dict]]):
+        if not name_parts:
+            # The name stopped at a level that has sub-levels, e.g. "a" when "a" requires "a-b".
+            expected = [sub_key for key in partial_namespace for sub_key in (key if isinstance(key, dict) else [key])]
+            return False, f"Incomplete name for {{key}}: expected one of {', '.join(expected)}"
         not_matched = []
         for key in partial_namespace:
             # If it is a dict, then there are mappings of <section>: [<subsection 1>, <subsection 2>]
