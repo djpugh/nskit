@@ -35,5 +35,7 @@ class ChDirTestCase(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             target = Path(td) / "a" / "b"
             with ChDir(target):
-                self.assertEqual(Path.cwd(), target.resolve())
+                # Resolve both sides: on Windows the temp dir can be an 8.3 short path
+                # (RUNNER~1) that resolve() expands but Path.cwd() keeps.
+                self.assertEqual(Path.cwd().resolve(), target.resolve())
             self.assertTrue(target.exists())
