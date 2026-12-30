@@ -7,6 +7,7 @@ registers resolves to a recipe that renders.
 
 import ast
 import importlib
+import re
 import sys
 import unittest
 from contextlib import contextmanager
@@ -17,6 +18,7 @@ import tomlkit
 from nskit.common.contextmanagers import ChDir
 from nskit.constants import RECIPE_ENTRYPOINT
 from nskit.mixer import Recipe
+from nskit.recipes.python.api import APIRecipe
 from nskit.recipes.recipe import RecipeRecipe
 
 _REPO = {
@@ -75,6 +77,23 @@ class GeneratedRecipeProjectTestCase(unittest.TestCase):
         with ChDir():
             root = self._generate("demo_recipe")
             self.assertIn("ARG RECIPE_NAME=demo_recipe\n", (root / "Dockerfile").read_text())
+
+
+class GeneratedDockerBuildContextTestCase(unittest.TestCase):
+    """What a generated Dockerfile reads from the build context must not be in ``.dockerignore``.
+
+    BuildKit fails with ``"/.git": not found`` when a bind-mounted path is ignored.
+    """
+
+    def test_bind_mounted_paths_are_not_dockerignored(self):
+        for recipe_cls, name in ((RecipeRecipe, "demo_recipe"), (APIRecipe, "demo_api")):
+            with self.subTest(recipe=recipe_cls.__name__), ChDir():
+                recipe_cls(name=name, repo=_REPO, post_hooks=[]).create()
+                root = Path.cwd() / name
+                mounted = set(re.findall(r"--mount=type=bind,src=([^,\s]+)", (root / "Dockerfile").read_text()))
+                ignored = {line.strip() for line in (root / ".dockerignore").read_text().splitlines()}
+                self.assertIn(".git", mounted, "the package version is read from the git tag")
+                self.assertEqual(mounted & ignored, set())
 
 
 def _flatten(tree):
