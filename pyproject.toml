@@ -122,6 +122,19 @@ dev = [
 ]
 
 
+[tool.uv]
+# The docs changelog plugin (mkdocs-github-changelog 0.1.1) calls ghapi.all.paged,
+# which ghapi 2.1.18 removed; and ghapi 2.1.17 cannot build a client with fastspec
+# 0.2.21 ("OpenAPIClient requires an AsyncTransport"). uv applies these constraints
+# only when it runs in this project (`uv sync`, so the dev, test and docs
+# environment). The published package is unconstrained, and the Test Build jobs
+# install the wheel from outside the project, so they test the latest ghapi.
+# Remove once the plugin supports ghapi 2.1.18.
+constraint-dependencies = [
+    "ghapi<2.1.18",
+    "fastspec<0.2.21",
+]
+
 [project.urls]
 homepage = "https://github.com/djpugh/nskit"
 repository = "https://github.com/djpugh/nskit"
