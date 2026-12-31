@@ -16,10 +16,11 @@ arguments, but they are not necessarily inert, so the flag is passed only when
 the installed version actually declares it. That keeps this working across both
 majors while ``ghapi`` remains unpinned.
 
-Pagination needs the same treatment separately: on 2.x ``ghapi.all.paged`` is an
-async generator function *regardless* of the client's transport, so iterating it
-raises ``'async_generator' object is not iterable`` even against a sync client.
-2.x exports ``sync_paged`` for that; see :func:`paged`.
+Pagination needs the same treatment separately: on 2.0 to 2.1.17, ``ghapi.all.paged``
+is an async generator function *regardless* of the client's transport, so iterating
+it raises ``'async_generator' object is not iterable`` even against a sync client;
+those releases export ``sync_paged`` instead. 2.1.18 removed both functions and gave
+each operation a ``pages()`` method. See :func:`paged`.
 
 Errors changed too. ghapi 1.x raises fastcore's status-specific subclasses of
 ``urllib.error.HTTPError`` (``HTTP404NotFoundError`` and so on), with the status in
@@ -77,19 +78,23 @@ def sync_ghapi(**kwargs: Any):
 
 @lru_cache(maxsize=1)
 def _pager() -> Any:
-    """Resolve the synchronous pager provided by the installed ghapi.
+    """Resolve the module-level synchronous pager of a ghapi without ``op.pages()``.
 
-    On 2.x that is ``sync_paged``; ``paged`` there is an async generator function
-    and cannot be iterated. On 1.x, ``paged`` is already synchronous and
+    On 2.0 to 2.1.17 that is ``sync_paged``; ``paged`` there is an async generator
+    function and cannot be iterated. On 1.x, ``paged`` is already synchronous and
     ``sync_paged`` does not exist.
     """
     import ghapi.all
 
-    return getattr(ghapi.all, "sync_paged", ghapi.all.paged)
+    return getattr(ghapi.all, "sync_paged", None) or ghapi.all.paged
 
 
 def paged(oper: Any, *args: Any, **kwargs: Any) -> Any:
     """Iterate the pages of a paginated ghapi operation.
+
+    Uses the operation's own ``pages()`` method where it has one (ghapi 2.1.18+,
+    which removed the module-level pagers), and otherwise the pager from
+    :func:`_pager`.
 
     Args:
         oper: The ghapi operation to page, e.g. ``api.repos.list_for_org``.
@@ -99,6 +104,9 @@ def paged(oper: Any, *args: Any, **kwargs: Any) -> Any:
     Returns:
         An iterator over pages of results.
     """
+    pages = getattr(oper, "pages", None)
+    if callable(pages):
+        return pages(*args, **kwargs)
     return _pager()(oper, *args, **kwargs)
 
 
