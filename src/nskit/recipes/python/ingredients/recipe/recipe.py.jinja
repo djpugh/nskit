@@ -1,11 +1,24 @@
-"""Provide a cookiemix folder structure ingredient."""
-from nskit.mixer import File, Folder
+"""An example nskit recipe.
+
+Replace ``ExampleRecipe``'s contents with the files your recipe should generate, and
+register each recipe under the ``{{ recipe_entrypoint }}`` entry point in ``pyproject.toml``.
+"""
+
+from nskit.mixer import File, Folder, Recipe
 
 
-example = Folder(
-    name='example',
-    contents=[
-        File(name='__init__.py', contents=""),
-        File(name='ingredient.py', content='{{repo.py_name}}:ingredient.py.jinja'))
+class ExampleRecipe(Recipe):
+    """Generate an ``example`` package rendered from ``ingredient.py.jinja``."""
+
+    message: str = "Hello from {{ repo.name }}"
+    """Recipe fields are available in templates, e.g. ``{{ '{{ message }}' }}``."""
+
+    contents: list = [
+        Folder(
+            name="example",
+            contents=[
+                File(name="__init__.py", content=""),
+                File(name="ingredient.py", content="{{ repo.py_name }}:ingredient.py.jinja"),
+            ],
+        )
     ]
-)

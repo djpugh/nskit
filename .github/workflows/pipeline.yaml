@@ -242,7 +242,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -338,6 +338,10 @@ jobs:
       - name: Build docs
         id: build_docs
         run: task docs:build
+        env:
+          # The changelog page lists releases through the GitHub API; unauthenticated
+          # requests share the runner IP's 60-an-hour limit.
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Select Branch
         run: git checkout ${{ steps.build_docs.outputs.branch_name}}
       - name: Store Docs Artifact
@@ -488,6 +492,10 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           uv run mike deploy -u main --config-file docs/mkdocs.yml -p
+        env:
+          # The changelog page lists releases through the GitHub API; unauthenticated
+          # requests share the runner IP's 60-an-hour limit.
+          GITHUB_TOKEN: ${{ github.token }}
 
   publish-package:
     name: Publish Package
@@ -567,3 +575,7 @@ jobs:
           git pull origin gh-pages
           git tag docs-${{ steps.get_version.outputs.tag_name }}
           git push origin docs-${{ steps.get_version.outputs.tag_name }}
+        env:
+          # The changelog page lists releases through the GitHub API; unauthenticated
+          # requests share the runner IP's 60-an-hour limit.
+          GITHUB_TOKEN: ${{ github.token }}

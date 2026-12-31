@@ -10,7 +10,8 @@
 **/.ssh
 
 # Version control
-.git
+# .git stays in the build context: the Dockerfile bind-mounts it while building the
+# package, so PDM can read the version from the git tag. It is never copied into the image.
 .gitignore
 .gitattributes
 

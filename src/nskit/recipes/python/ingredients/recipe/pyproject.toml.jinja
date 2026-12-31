@@ -2,7 +2,7 @@
 {% block EntryPoints %}
 # Enter the template entrypoints here
 [project.entry-points."{{ recipe_entrypoint }}"]
-    example = "{{ repo.name }}.templates.example:ExampleTemplate"
+    example = "{{ repo.py_name }}.recipe:ExampleRecipe"
 {% endblock EntryPoints %}
 {% block Dependencies %}
     {{ super() }}
