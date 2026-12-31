@@ -220,7 +220,9 @@ docker build --target runtime \
 
 ```bash
 nskit init --recipe recipe
-# The generated project includes a Dockerfile with nskit.recipe labels
+# The generated project includes a Dockerfile with nskit.recipe labels.
+# The image installs exactly what uv.lock pins, so create it first (and commit it).
+uv lock
 docker build --build-arg RECIPE_NAME=my_recipe -t myorg/my_recipe:v1.0.0 .
 ```
 
