@@ -102,11 +102,25 @@ class _Repo(BaseConfiguration):
             with ChDir(self.local_dir):
                 self._git_repo_cls.init()
 
-    def delete(self, remote=True):
-        """Delete the repo.
+    def delete(self, remote: bool = False):
+        """Delete the local clone, and the remote repository if ``remote`` is True.
 
-        remote=True (default), deletes the repo on the remote (no confirmation).
+        Deleting the remote cannot be undone and asks for no confirmation, so it is opt-in.
+
+        Raises:
+            ValueError: if ``local_dir`` is the current working directory or one of its
+                parents. ``local_dir`` defaults to the current working directory, so this
+                stops ``Repo(name=...).delete()`` removing whatever project the caller is in.
+                Nothing is deleted, locally or remotely, when this is raised.
         """
+        if self.exists_locally:
+            local_dir = self.local_dir.resolve()
+            cwd = Path.cwd().resolve()
+            if local_dir == cwd or local_dir in cwd.parents:
+                raise ValueError(
+                    f"Refusing to delete {local_dir}: it is the current working directory or one of its parents. "
+                    "Set local_dir to the repository's own directory."
+                )
         if remote and self.exists:
             self.provider_client.delete(self.name)
         if self.exists_locally:
@@ -322,3 +336,4 @@ class Repo(_Repo):
             elif not result:
                 warnings.warn(message, stacklevel=2)
         self.name = value
+        return self
