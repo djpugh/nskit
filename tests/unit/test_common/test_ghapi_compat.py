@@ -208,8 +208,31 @@ class TestPaged(unittest.TestCase):
         ghapi_compat._pager.cache_clear()
         self.addCleanup(ghapi_compat._pager.cache_clear)
 
+    def test_uses_the_operations_own_pages_method(self) -> None:
+        """On 2.1.18+, which removed the module-level pagers, ``op.pages()`` is used."""
+
+        class Operation:
+            def __init__(self) -> None:
+                self.calls = []
+
+            def pages(self, *args, **kwargs):
+                self.calls.append((args, kwargs))
+                return iter([["a"], ["b"]])
+
+        def module_pager(oper, *args, **kwargs):  # pragma: no cover - must not run
+            raise AssertionError("a module-level pager must not be used when op.pages() exists")
+
+        oper = Operation()
+        with (
+            patch("ghapi.all.sync_paged", module_pager, create=True),
+            patch("ghapi.all.paged", module_pager, create=True),
+        ):
+            pages = list(paged(oper, "org", per_page=100))
+        self.assertEqual(pages, [["a"], ["b"]])
+        self.assertEqual(oper.calls, [(("org",), {"per_page": 100})])
+
     def test_prefers_sync_paged_when_available(self) -> None:
-        """On 2.x, ``sync_paged`` is used rather than the async ``paged``."""
+        """On 2.0 to 2.1.17, ``sync_paged`` is used rather than the async ``paged``."""
         calls = []
 
         def fake_sync_paged(oper, *args, **kwargs):
@@ -219,7 +242,10 @@ class TestPaged(unittest.TestCase):
         def fake_paged(oper, *args, **kwargs):  # pragma: no cover - must not run
             raise AssertionError("the async paged() must not be used")
 
-        with patch("ghapi.all.sync_paged", fake_sync_paged, create=True), patch("ghapi.all.paged", fake_paged):
+        with (
+            patch("ghapi.all.sync_paged", fake_sync_paged, create=True),
+            patch("ghapi.all.paged", fake_paged, create=True),
+        ):
             pages = list(paged("oper", "org", per_page=100))
         self.assertEqual(pages, [["a"], ["b"]])
         self.assertEqual(calls, [("oper", ("org",), {"per_page": 100})])
@@ -232,25 +258,22 @@ class TestPaged(unittest.TestCase):
             calls.append((oper, args, kwargs))
             return iter([["a"]])
 
-        import ghapi.all
-
-        had_sync_paged = hasattr(ghapi.all, "sync_paged")
-        if had_sync_paged:
-            self.addCleanup(setattr, ghapi.all, "sync_paged", ghapi.all.sync_paged)
-            del ghapi.all.sync_paged
-        with patch("ghapi.all.paged", fake_paged):
+        with patch("ghapi.all.sync_paged", None, create=True), patch("ghapi.all.paged", fake_paged, create=True):
             pages = list(paged("oper", "org"))
         self.assertEqual(pages, [["a"]])
         self.assertEqual(calls, [("oper", ("org",), {})])
 
-    def test_resolved_pager_is_not_async(self) -> None:
-        """Against the real library, the pager is not an async generator.
+    def test_real_operation_pages_synchronously(self) -> None:
+        """Against the installed library, paging a real operation is not async.
 
-        This is the actual regression: on 2.x, ``paged`` is an async generator
-        function even when the client uses the synchronous transport, so
-        iterating it raises ``'async_generator' object is not iterable``.
+        This is the actual regression on ghapi 2.0 to 2.1.17, where ``paged`` is an
+        async generator function even for a synchronous client, so iterating it
+        raises ``'async_generator' object is not iterable``. On 2.1.18 the
+        module-level pagers are gone. Paging is lazy, so no request is made.
         """
-        self.assertFalse(inspect.isasyncgenfunction(ghapi_compat._pager()))
+        pages = paged(sync_ghapi().repos.list_releases, "owner", "repo", per_page=1)
+        self.assertFalse(inspect.isasyncgen(pages))
+        self.assertTrue(hasattr(pages, "__next__") or hasattr(pages, "__iter__"))
 
 
 class TestNoDirectGhapiUse(unittest.TestCase):
