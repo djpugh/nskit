@@ -196,10 +196,15 @@ class TestLocalEngineWorkflow(unittest.TestCase):
             _write_recipe_config(project_dir, "v1.0.0")
             _git_init(project_dir)
 
-            # Snapshot file contents
+            # Snapshot the project's files. .git is left out: git changes its own files
+            # unprompted (git commit starts a background `git maintenance run`, which
+            # holds .git/objects/maintenance.lock), so they are not the update's to keep.
             files_before = {
-                str(p.relative_to(project_dir)): p.read_bytes() for p in project_dir.rglob("*") if p.is_file()
+                str(p.relative_to(project_dir)): p.read_bytes()
+                for p in project_dir.rglob("*")
+                if p.is_file() and ".git" not in p.relative_to(project_dir).parts
             }
+            self.assertIn("pyproject.toml", files_before)
 
             update_client = UpdateClient(backend, engine=engine)
             update_client.update_project(
